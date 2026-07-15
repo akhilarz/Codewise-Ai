@@ -1,0 +1,6 @@
+{
+  "name": "Building Codes & Standards AI Assistant",
+  "description": "An interactive search and AI assistant for engineering codes and building standards (SBC, NFPA, IPC, UPC) with self-learning user feedback capabilities.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

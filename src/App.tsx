@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { PRELOADED_STANDARDS } from './data/preloadedCodes';
 import { CodeStandard, CodeSection, LearnedMemory, ChatMessage } from './types';
 import Sidebar from './components/Sidebar';
@@ -422,6 +423,7 @@ export default function App() {
           />
         )}
       </main>
+      <Analytics />
     </div>
   );
 }

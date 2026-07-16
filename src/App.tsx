@@ -422,14 +422,24 @@ export default function App() {
   };
 
   // 9. Submit query to fullstack backend
-  const handleSubmitQuery = async (question: string) => {
+  const handleSubmitQuery = async (
+    question: string, 
+    options?: { 
+      modelMode: string; 
+      enableThinking: boolean; 
+      enableSearch: boolean; 
+      assistantRole: string; 
+      image?: { data: string; mimeType: string } 
+    }
+  ) => {
     setIsQuerying(true);
 
     const userMsg: ChatMessage = {
       id: `msg-user-${Date.now()}`,
       role: 'user',
       text: question,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
+      image: options?.image
     };
 
     // Update UI immediately with user's question
@@ -445,6 +455,11 @@ export default function App() {
         question: question,
         relevantCodes: matchedSections,
         learnedMemories: matchedMemories,
+        modelMode: options?.modelMode || 'standard',
+        enableThinking: options?.enableThinking || false,
+        enableSearch: options?.enableSearch || false,
+        assistantRole: options?.assistantRole || 'auditor',
+        image: options?.image || null,
         // Send up to last 6 messages of history for contextual conversation
         history: freshHistory.slice(-6).map(m => ({
           role: m.role,
@@ -512,7 +527,10 @@ export default function App() {
         text: data.answer,
         timestamp: new Date().toISOString(),
         referencedSections: matchedSections,
-        matchedMemories: matchedMemories
+        matchedMemories: matchedMemories,
+        groundingSources: data.groundingSources,
+        modelUsed: data.modelUsed,
+        isThinking: data.isThinking
       };
 
       const finalHistory = [...freshHistory, aiMsg];

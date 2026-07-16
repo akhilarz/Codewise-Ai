@@ -50,7 +50,7 @@ export default function Sidebar({
           </div>
           <div>
             <h1 className="font-display font-bold text-sm leading-tight tracking-tight text-white flex items-center gap-1">
-              CIVICCODE <span className="text-[#4299E1] font-mono text-[10px] bg-[#1E3A5F] px-1 py-0.5 rounded">AI</span>
+              CODEWISE <span className="text-[#4299E1] font-mono text-[10px] bg-[#1E3A5F] px-1 py-0.5 rounded">AI</span>
             </h1>
             <p className="text-[10px] text-slate-400 font-mono tracking-wider">MEP & FIRE CODES • SECURE</p>
           </div>

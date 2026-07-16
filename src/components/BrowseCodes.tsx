@@ -137,13 +137,23 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
         })
       });
 
+      const responseText = await response.text();
+      let data: any;
+      try {
+        data = JSON.parse(responseText);
+      } catch (jsonErr) {
+        console.error("Failed to parse response JSON. Response text sample:", responseText.slice(0, 300));
+        throw {
+          error: "Payload or Server Constraint",
+          details: "The server returned an HTML/non-JSON response. This usually indicates that the uploaded PDF file is too large (exceeding proxy/network transfer limits) or that the server encountered a transient error. Please try uploading a smaller PDF file (ideally under 5MB) or try again."
+        };
+      }
+
       if (!response.ok) {
-        const errorData = await response.json();
-        throw errorData;
+        throw data || { error: "Server returned error status " + response.status };
       }
 
       setAnalysisProgress(prev => [...prev, "AI model interpreting building code clauses..."]);
-      const data = await response.json();
 
       setAnalysisProgress(prev => [...prev, "Generating search index and semantic keywords..."]);
 

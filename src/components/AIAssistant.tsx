@@ -2,13 +2,23 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ChatMessage, CodeSection, LearnedMemory } from '../types';
 import { 
   Send, ThumbsUp, ThumbsDown, BookOpen, Brain, 
-  Sparkles, RotateCcw, AlertTriangle, CheckCircle, HelpCircle, ArrowRight, Menu, X, RefreshCw
+  Sparkles, RotateCcw, AlertTriangle, CheckCircle, HelpCircle, ArrowRight, Menu, X, RefreshCw,
+  Cpu, Globe, Camera, Image
 } from 'lucide-react';
 import Markdown from 'react-markdown';
 
 interface AIAssistantProps {
   chatHistory: ChatMessage[];
-  onSubmitQuery: (question: string) => Promise<void>;
+  onSubmitQuery: (
+    question: string, 
+    options?: { 
+      modelMode: string; 
+      enableThinking: boolean; 
+      enableSearch: boolean; 
+      assistantRole: string; 
+      image?: { data: string; mimeType: string } 
+    }
+  ) => Promise<void>;
   onRateResponse: (messageId: string, rating: 'thumbs_up' | 'thumbs_down', comment?: string) => void;
   onTeachAI: (messageId: string, topic: string, correction: string) => void;
   standards: CodeSection[];
@@ -29,6 +39,17 @@ export default function AIAssistant({
 }: AIAssistantProps) {
   const [inputText, setInputText] = useState('');
   
+  // AI Controls State
+  const [modelMode, setModelMode] = useState<'lite' | 'standard' | 'pro' | 'search'>('standard');
+  const [enableThinking, setEnableThinking] = useState(false);
+  const [enableSearch, setEnableSearch] = useState(false);
+  const [assistantRole, setAssistantRole] = useState<'auditor' | 'mep' | 'fire' | 'sbc'>('auditor');
+  
+  // Image Analyzer State
+  const [selectedImage, setSelectedImage] = useState<{ data: string; mimeType: string } | null>(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   // Right panel (Active Reference Insights) minimized state
   const [rightPanelOpen, setRightPanelOpen] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -73,17 +94,91 @@ export default function AIAssistant({
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [chatHistory, isQuerying]);
 
+  const handleRoleChange = (role: 'auditor' | 'mep' | 'fire' | 'sbc') => {
+    setAssistantRole(role);
+    switch (role) {
+      case 'mep':
+        setModelMode('lite');
+        setEnableThinking(false);
+        setEnableSearch(false);
+        break;
+      case 'fire':
+        setModelMode('pro');
+        setEnableThinking(true);
+        setEnableSearch(false);
+        break;
+      case 'sbc':
+        setModelMode('standard');
+        setEnableThinking(false);
+        setEnableSearch(false);
+        break;
+      case 'auditor':
+      default:
+        setModelMode('standard');
+        setEnableThinking(false);
+        setEnableSearch(false);
+        break;
+    }
+  };
+
+  const processImageFile = (file: File) => {
+    if (!file.type.startsWith('image/')) {
+      alert('Please select a valid image file.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      const base64Data = result.split(',')[1];
+      setSelectedImage({
+        data: base64Data,
+        mimeType: file.type
+      });
+      setImagePreviewUrl(result);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      processImageFile(file);
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setSelectedImage(null);
+    setImagePreviewUrl(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inputText.trim() || isQuerying) return;
+    if ((!inputText.trim() && !selectedImage) || isQuerying) return;
     
-    onSubmitQuery(inputText.trim());
+    onSubmitQuery(inputText.trim(), {
+      modelMode,
+      enableThinking: modelMode === 'pro' ? enableThinking : false,
+      enableSearch: modelMode === 'search' || enableSearch,
+      assistantRole,
+      image: selectedImage || undefined
+    });
+    
     setInputText('');
+    setSelectedImage(null);
+    setImagePreviewUrl(null);
   };
 
   const handleSuggestionClick = (queryText: string) => {
     if (isQuerying) return;
-    onSubmitQuery(queryText);
+    onSubmitQuery(queryText, {
+      modelMode,
+      enableThinking: modelMode === 'pro' ? enableThinking : false,
+      enableSearch: modelMode === 'search' || enableSearch,
+      assistantRole
+    });
   };
 
   const handleTeachSubmit = (e: React.FormEvent) => {
@@ -128,7 +223,7 @@ export default function AIAssistant({
             </div>
             <div>
               <h3 className="text-sm font-display font-bold text-[#1B365D] leading-tight flex items-center gap-2">
-                Egress, MEP & Fire Code Engine 
+                Codewise Ai 
                 <span className="text-[10px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.2 rounded-full uppercase tracking-wider font-semibold">
                   Active Audit
                 </span>
@@ -273,6 +368,42 @@ export default function AIAssistant({
                         )}
                       </div>
 
+                      {/* Image Preview inside user message bubble */}
+                      {isUser && msg.image && (
+                        <div className="mt-2 max-w-xs border border-white/25 rounded overflow-hidden shadow-2xs">
+                          <img 
+                            src={`data:${msg.image.mimeType || 'image/jpeg'};base64,${msg.image.data}`} 
+                            alt="Uploaded Attachment" 
+                            className="w-full max-h-48 object-contain bg-slate-900"
+                            referrerPolicy="no-referrer"
+                          />
+                        </div>
+                      )}
+
+                      {/* Grounding Sources */}
+                      {!isUser && msg.groundingSources && msg.groundingSources.length > 0 && (
+                        <div className="mt-3 pt-3 border-t border-blue-100 bg-blue-50/50 p-2.5 rounded border border-blue-100">
+                          <div className="flex items-center gap-1.5 text-[9px] font-mono font-bold text-blue-800 uppercase tracking-wider mb-1.5">
+                            <Globe className="w-3.5 h-3.5 text-blue-600 animate-pulse" />
+                            <span>GOOGLE SEARCH DEEP GROUNDING SOURCES:</span>
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {msg.groundingSources.map((source, sIdx) => (
+                              <a 
+                                key={sIdx}
+                                href={source.uri}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-[9px] font-bold text-[#1B365D] hover:text-[#2B6CB0] bg-white border border-slate-200 px-2 py-0.5 rounded transition-all shadow-3xs"
+                              >
+                                <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                                <span className="truncate max-w-[180px]">{source.title || source.uri}</span>
+                              </a>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
                       {/* VISUALLY ISOLATE CODE REFERENCE CITATION CHIPS AND EXPANDABLE SOURCES FOR MOBILE */}
                       {!isUser && msg.referencedSections && msg.referencedSections.length > 0 && (
                         <div className="mt-3 pt-3 border-t border-slate-100 space-y-2">
@@ -330,9 +461,22 @@ export default function AIAssistant({
                       {/* Time and interactions (AI Only) - Formatted as DELIBERATE EXPERT-REVIEW PANEL */}
                       {!isUser && (
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between pt-3 border-t border-[#E2E8F0] mt-3 gap-2">
-                          <span className="text-[10px] text-slate-400 font-mono uppercase tracking-wider">
-                            GENERATED: {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} UTC
-                          </span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[10px] text-slate-400 font-mono uppercase tracking-wider">
+                              GENERATED: {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} UTC
+                            </span>
+                            {msg.modelUsed && (
+                              <span className="text-[9px] font-mono font-bold text-slate-500 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded uppercase tracking-wide">
+                                MODEL: {msg.modelUsed}
+                              </span>
+                            )}
+                            {msg.isThinking && (
+                              <span className="text-[9px] font-mono font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded flex items-center gap-1 animate-pulse">
+                                <Brain className="w-2.5 h-2.5 text-amber-500" />
+                                DEEP THINKING ACTIVE
+                              </span>
+                            )}
+                          </div>
 
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="text-[9px] text-slate-400 font-mono font-bold uppercase tracking-wider mr-1">EXPERT AUDIT:</span>
@@ -466,9 +610,113 @@ export default function AIAssistant({
           )}
         </div>
 
+        {/* AI Control Configuration Panel */}
+        <div className="px-4 py-2.5 bg-slate-100 border-t border-slate-200 flex flex-wrap gap-4 items-center justify-between text-xs font-mono">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">ASSISTANT ROLE:</span>
+            <div className="flex bg-slate-200 p-0.5 rounded-lg border border-slate-300">
+              {(['auditor', 'mep', 'fire', 'sbc'] as const).map((role) => {
+                const label = role === 'auditor' ? 'Lead Auditor' : role === 'mep' ? 'MEP Spec' : role === 'fire' ? 'Fire safe' : 'SBC Officer';
+                const active = assistantRole === role;
+                return (
+                  <button
+                    key={role}
+                    type="button"
+                    onClick={() => handleRoleChange(role)}
+                    className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase transition-all cursor-pointer ${
+                      active 
+                        ? 'bg-[#1B365D] text-white shadow-xs' 
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded border border-slate-200 shadow-3xs">
+                <Cpu className="w-3.5 h-3.5 text-[#2B6CB0]" />
+                <span className="text-[9px] font-bold text-slate-600 uppercase">MODEL:</span>
+                <span className="text-[9px] font-bold text-slate-800 uppercase bg-[#E8EFF7] px-1.5 py-0.5 rounded">
+                  {selectedImage ? 'gemini-3.1-pro-preview (visual)' : modelMode === 'lite' ? 'gemini-3.1-flash-lite' : modelMode === 'pro' ? 'gemini-3.1-pro-preview' : 'gemini-3.5-flash'}
+                </span>
+              </div>
+
+              {/* High Thinking Toggle (only for pro/thinking model) */}
+              {modelMode === 'pro' && !selectedImage && (
+                <label className="flex items-center gap-1.5 cursor-pointer bg-amber-50 text-amber-900 px-2.5 py-1 rounded border border-amber-300">
+                  <input
+                    type="checkbox"
+                    checked={enableThinking}
+                    onChange={(e) => setEnableThinking(e.target.checked)}
+                    className="rounded border-amber-400 text-amber-600 focus:ring-amber-500 w-3 h-3 cursor-pointer"
+                  />
+                  <Brain className="w-3.5 h-3.5 text-amber-600 animate-pulse" />
+                  <span className="text-[9px] font-bold uppercase">HIGH THINKING</span>
+                </label>
+              )}
+
+              {/* Google Search Grounding Toggle */}
+              <label className="flex items-center gap-1.5 cursor-pointer bg-blue-50 text-blue-900 px-2.5 py-1 rounded border border-blue-200 hover:bg-blue-100 transition-colors shadow-3xs">
+                <input
+                  type="checkbox"
+                  checked={enableSearch}
+                  onChange={(e) => setEnableSearch(e.target.checked)}
+                  className="rounded border-blue-400 text-blue-600 focus:ring-blue-500 w-3 h-3 cursor-pointer"
+                />
+                <Globe className="w-3.5 h-3.5 text-blue-600" />
+                <span className="text-[9px] font-bold uppercase">SEARCH GROUNDING</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
         {/* Input Prompt bar */}
         <div className="p-4 bg-white border-t border-[#CBDCEE] flex-shrink-0">
+          {imagePreviewUrl && (
+            <div className="max-w-3xl mx-auto mb-3 flex items-center gap-2 bg-slate-100 p-2 rounded-lg border border-slate-200 shadow-3xs">
+              <div className="relative w-12 h-12 rounded border border-slate-300 overflow-hidden bg-slate-200 flex-shrink-0">
+                <img src={imagePreviewUrl} alt="Upload Thumbnail" className="w-full h-full object-cover" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] font-bold text-slate-700 truncate font-mono">ATTACHED AUDIT VISUAL</p>
+                <p className="text-[9px] text-slate-500 font-mono">Will be analyzed using advanced gemini-3.1-pro-preview image understanding.</p>
+              </div>
+              <button
+                type="button"
+                onClick={handleRemoveImage}
+                className="p-1 rounded-full bg-slate-200 text-slate-600 hover:bg-slate-300 transition-colors cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
           <form onSubmit={handleSend} className="max-w-3xl mx-auto flex gap-2">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className={`p-2.5 rounded border transition-all flex items-center justify-center cursor-pointer ${
+                imagePreviewUrl 
+                  ? 'bg-emerald-50 border-emerald-400 text-emerald-600 shadow-sm' 
+                  : 'bg-slate-50 border-slate-300 text-slate-500 hover:bg-slate-100 hover:text-slate-700 shadow-3xs'
+              }`}
+              title="Upload photo / diagram to analyze"
+            >
+              <Camera className="w-4 h-4" />
+            </button>
+            <input 
+              type="file"
+              ref={fileInputRef}
+              onChange={handleImageChange}
+              accept="image/*"
+              className="hidden"
+            />
+
             <input
               type="text"
               id="prompt-input"
@@ -480,9 +728,9 @@ export default function AIAssistant({
             <button
               type="submit"
               id="send-btn"
-              disabled={!inputText.trim() || isQuerying}
+              disabled={(!inputText.trim() && !selectedImage) || isQuerying}
               className={`p-2.5 rounded text-white font-mono font-bold text-xs uppercase transition-all flex items-center justify-center cursor-pointer px-4 gap-1.5 ${
-                inputText.trim() && !isQuerying 
+                (inputText.trim() || selectedImage) && !isQuerying 
                   ? 'bg-[#1B365D] hover:bg-[#2B6CB0] shadow-sm' 
                   : 'bg-slate-300 cursor-not-allowed text-slate-500'
               }`}

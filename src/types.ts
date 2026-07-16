@@ -43,6 +43,10 @@ export interface ChatMessage {
   feedbackComment?: string;
   referencedSections?: CodeSection[];
   matchedMemories?: LearnedMemory[];
+  image?: { data: string; mimeType: string };
+  groundingSources?: { uri: string; title?: string }[];
+  modelUsed?: string;
+  isThinking?: boolean;
 }
 
 export interface QueryRequest {

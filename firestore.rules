@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Custom Code Sections Collection
+    match /custom_sections/{sectionId} {
+      allow read: if true;
+      allow create, update: if isValidId(sectionId) 
+        && request.resource.data.id == sectionId
+        && request.resource.data.standardId is string
+        && request.resource.data.standardName is string
+        && request.resource.data.number is string
+        && request.resource.data.title is string
+        && request.resource.data.content is string;
+      allow delete: if true;
+    }
+
+    // Learned Memories Collection
+    match /learned_memories/{memoryId} {
+      allow read: if true;
+      allow create, update: if isValidId(memoryId)
+        && request.resource.data.id == memoryId
+        && request.resource.data.topic is string
+        && request.resource.data.correction is string;
+      allow delete: if true;
+    }
+    
+    // Reusable validation helpers
+    function isValidId(id) { 
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); 
+    }
+  }
+}

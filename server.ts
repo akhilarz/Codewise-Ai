@@ -2,7 +2,7 @@ import express from "express";
 import path from "path";
 import { createServer as createViteServer } from "vite";
 import dotenv from "dotenv";
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, Type } from "@google/genai";
 
 dotenv.config();
 
@@ -126,6 +126,118 @@ Please analyze the question under the context of the database codes AND applied 
     res.status(500).json({
       error: "Failed to generate AI response.",
       details: error.message || String(error),
+    });
+  }
+});
+
+// Server-side endpoint to parse building codes from PDF format
+app.post("/api/parse-pdf", async (req, res) => {
+  try {
+    const { pdfBase64, fileName } = req.body;
+
+    if (!pdfBase64) {
+      return res.status(400).json({ error: "No PDF file data provided." });
+    }
+
+    // Check if Gemini API key is missing or is the placeholder value
+    if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === "MY_GEMINI_API_KEY" || process.env.GEMINI_API_KEY.trim() === "") {
+      return res.status(400).json({
+        error: "Missing GEMINI_API_KEY configuration.",
+        details: "Please configure your GEMINI_API_KEY under the Secrets section in the AI Studio Settings menu to allow the AI to read and process PDF building codes.",
+        isConfigError: true
+      });
+    }
+
+    console.log(`Starting PDF parsing via Gemini for file: ${fileName || 'unnamed.pdf'}`);
+
+    // Call Gemini to analyze the PDF
+    const response = await ai.models.generateContent({
+      model: "gemini-3.5-flash",
+      contents: [
+        {
+          inlineData: {
+            data: pdfBase64,
+            mimeType: "application/pdf"
+          }
+        },
+        {
+          text: `You are an expert Building Codes Parser. Your task is to extract structural building code sections, regulations, and custom overrides from the uploaded PDF document.
+          
+          Analyze the PDF contents and output a single JSON object matching the requested schema.
+          1. Under 'standardName', extract a short standard prefix (e.g., 'SBC 201', 'NFPA 101', 'IPC 2026'). If not clear, create a reasonable short abbreviation.
+          2. Under 'standardFullName', provide the full official title of the standard (e.g. 'Saudi Building Code - Architectural').
+          3. Under 'standardDescription', write a brief description of what this code group governs.
+          4. Under 'standardCategory', choose the most relevant category from: 'Structural', 'Fire Safety', 'Plumbing', 'Electrical', 'Mechanical', 'General'.
+          5. Under 'sections', list all sections, chapters, or individual regulations found in the PDF. For each, extract:
+             - 'number': Section Number (e.g. 'Section 10.4.1')
+             - 'title': Section Title (e.g. 'Minimum Pathway Width')
+             - 'content': The exact technical requirements or regulations text
+             - 'category': Category of this section (Structural, Fire Safety, Plumbing, Electrical, Mechanical, General)
+             - 'keywords': A list of relevant search keywords (e.g., ["exit", "width", "corridor"])
+          6. Under 'suggestedMemories', if the PDF specifies any specific updates, municipality amendments, or override rules that differ from standard baseline codes, list them as suggested self-learning memories. Each suggested memory should have:
+             - 'topic': A short title of the rule/override
+             - 'contextQuery': Relevant context trigger terms
+             - 'correction': The override instruction (e.g. 'SBC Section 10.4 corridor width must be increased to 1200mm specifically in Riyadh zone per municipal mandate.')
+          
+          If there are no specific overrides, 'suggestedMemories' should be an empty array.
+          
+          Return your response in strict accordance with the requested schema.`
+        }
+      ],
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            standardName: { type: Type.STRING },
+            standardFullName: { type: Type.STRING },
+            standardDescription: { type: Type.STRING },
+            standardCategory: { type: Type.STRING },
+            sections: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  number: { type: Type.STRING },
+                  title: { type: Type.STRING },
+                  content: { type: Type.STRING },
+                  category: { type: Type.STRING },
+                  keywords: { type: Type.ARRAY, items: { type: Type.STRING } }
+                },
+                required: ["number", "title", "content", "category", "keywords"]
+              }
+            },
+            suggestedMemories: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  topic: { type: Type.STRING },
+                  contextQuery: { type: Type.STRING },
+                  correction: { type: Type.STRING }
+                },
+                required: ["topic", "contextQuery", "correction"]
+              }
+            }
+          },
+          required: ["standardName", "standardFullName", "standardDescription", "standardCategory", "sections", "suggestedMemories"]
+        }
+      }
+    });
+
+    const resultText = response.text;
+    if (!resultText) {
+      throw new Error("Empty response from Gemini parsing model.");
+    }
+
+    const parsedResult = JSON.parse(resultText.trim());
+    res.json(parsedResult);
+
+  } catch (error: any) {
+    console.error("PDF Parsing error in server:", error);
+    res.status(500).json({
+      error: "Failed to parse the PDF document.",
+      details: error.message || String(error)
     });
   }
 });

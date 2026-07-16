@@ -21,10 +21,10 @@ import {
 } from './lib/firebase';
 
 const CONTRIBUTORS = [
-  { email: "akhil98955@gmail.com", name: "Akhil (Saudi Build Analyst)" },
-  { email: "sarah.j@nfpa.org", name: "Sarah Jenkins (NFPA Fire Inspector)" },
-  { email: "faisal.r@riyadh.gov.sa", name: "Eng. Faisal (Riyadh Municipal Auditor)" },
-  { email: "marcus.b@upc.org", name: "Marcus Brody (UPC Plumbing Expert)" }
+  { email: "akhil98955@gmail.com", name: "Saudi Build Analyst" },
+  { email: "sarah.j@nfpa.org", name: "NFPA Fire Inspector" },
+  { email: "faisal.r@riyadh.gov.sa", name: "Riyadh Municipal Auditor" },
+  { email: "marcus.b@upc.org", name: "UPC Plumbing Expert" }
 ];
 
 export default function App() {
@@ -592,6 +592,7 @@ export default function App() {
           <BrowseCodes 
             standards={standards} 
             addCustomSection={addCustomSection}
+            onAddMemory={handleAddManualMemory}
             onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           />
         )}

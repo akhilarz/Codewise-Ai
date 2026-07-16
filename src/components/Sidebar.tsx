@@ -27,10 +27,10 @@ export default function Sidebar({
   isOpen = false,
   onClose,
   users = [
-    { email: "akhil98955@gmail.com", name: "Akhil (Saudi Build Analyst)", role: "Lead Analyst" },
-    { email: "sarah.j@nfpa.org", name: "Sarah Jenkins (NFPA Fire Inspector)", role: "Fire Inspector" },
-    { email: "faisal.r@riyadh.gov.sa", name: "Eng. Faisal (Riyadh Municipal Auditor)", role: "Auditor" },
-    { email: "marcus.b@upc.org", name: "Marcus Brody (UPC Plumbing Expert)", role: "Plumbing Expert" }
+    { email: "akhil98955@gmail.com", name: "Saudi Build Analyst", role: "Lead Analyst" },
+    { email: "sarah.j@nfpa.org", name: "NFPA Fire Inspector", role: "Fire Inspector" },
+    { email: "faisal.r@riyadh.gov.sa", name: "Riyadh Municipal Auditor", role: "Auditor" },
+    { email: "marcus.b@upc.org", name: "UPC Plumbing Expert", role: "Plumbing Expert" }
   ]
 }: SidebarProps) {
   return (

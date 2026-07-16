@@ -222,7 +222,7 @@ export default function MemoryBank({ memories, onToggleMemory, onDeleteMemory, o
                             <h4 className="font-display font-bold text-slate-800">{mem.topic}</h4>
                             {mem.author && (
                               <span className="text-3xs text-blue-700 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded font-mono font-medium">
-                                Contributor: {mem.author} ({mem.authorEmail})
+                                Contributor: {mem.author}
                               </span>
                             )}
                           </div>

@@ -214,22 +214,27 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
   };
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden bg-slate-50">
+    <div className="flex-1 flex flex-col overflow-hidden bg-[#F4F7FA] bg-tech-grid">
       {/* View Header */}
-      <header className="bg-white border-b border-slate-200 px-4 sm:px-8 py-4 sm:py-6 flex items-center justify-between">
+      <header className="bg-white border-b border-[#D0D9E5] px-4 sm:px-8 py-4 sm:py-6 flex items-center justify-between shadow-2xs">
         <div className="flex items-center gap-3">
           {onToggleSidebar && (
             <button
               onClick={onToggleSidebar}
-              className="p-2 -ml-2 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
+              className="p-2 -ml-2 rounded text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer lg:hidden"
               title="Toggle Sidebar"
             >
               <Menu className="w-5 h-5" />
             </button>
           )}
           <div>
-            <h2 className="text-lg sm:text-xl font-display font-bold text-slate-900 leading-tight">Engineering Standards Library</h2>
-            <p className="text-2xs sm:text-xs text-slate-500">Browse, search, and register building codes used by the AI engine.</p>
+            <h2 className="text-lg sm:text-xl font-display font-bold text-[#1B365D] leading-tight flex items-center gap-2">
+              ENGINEERING STANDARDS REGISTRY
+              <span className="text-[10px] font-mono bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.2 rounded uppercase font-semibold">
+                DB-SYNCED
+              </span>
+            </h2>
+            <p className="text-[10px] sm:text-xs text-slate-500 font-mono uppercase tracking-wider">Browse, cross-reference, and ingest standard specifications for AI evaluation.</p>
           </div>
         </div>
         <button
@@ -237,11 +242,11 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
           onClick={() => {
             setShowAddForm(!showAddForm);
           }}
-          className="flex items-center gap-1.5 sm:gap-2 bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer whitespace-nowrap"
+          className="flex items-center gap-1.5 sm:gap-2 bg-[#1B365D] hover:bg-[#2B6CB0] border border-[#1E3A5F] text-white px-3 sm:px-4 py-2 rounded text-xs font-mono font-bold uppercase transition-all shadow-sm cursor-pointer whitespace-nowrap"
         >
-          <span className="hidden xs:inline">{showAddForm ? 'Browse Standards' : 'Add New Code'}</span>
-          <span className="xs:hidden">{showAddForm ? 'Browse' : 'Add'}</span>
-          {!showAddForm && <Plus className="w-4 h-4" />}
+          <span className="hidden xs:inline">{showAddForm ? 'BROWSE SPECIFICATIONS' : 'INGEST CODES (PDF)'}</span>
+          <span className="xs:hidden">{showAddForm ? 'BROWSE' : 'INGEST'}</span>
+          {!showAddForm && <Plus className="w-4 h-4 text-[#4299E1]" />}
         </button>
       </header>
 
@@ -250,27 +255,29 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
         {showAddForm ? (
           /* ADMIN PDF AUTO-INGESTION */
           <div className="max-w-3xl mx-auto space-y-6">
-            <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-              <div className="p-6 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+            <div className="bg-white rounded border border-[#CBDCEE] shadow-sm overflow-hidden">
+              <div className="p-6 border-b border-[#CBDCEE] bg-[#F8FAFC] flex items-center justify-between font-mono">
                 <div>
-                  <h3 className="text-md font-display font-bold text-slate-800 flex items-center gap-2">
-                    <Brain className="w-5 h-5 text-blue-600" />
-                    <span>Admin Auto-Ingestion: Add Code from PDF</span>
+                  <h3 className="text-sm font-bold text-[#1B365D] flex items-center gap-2 uppercase">
+                    <Brain className="w-4 h-4 text-[#2B6CB0]" />
+                    <span>Multi-Modal PDF Ingest Terminal</span>
                   </h3>
-                  <p className="text-xs text-slate-500 mt-1">Upload building code documents, municipal amendments, or compliance exception prints in PDF format. Gemini will parse and index them automatically.</p>
+                  <p className="text-[10px] text-slate-500 mt-1">Upload municipal guidelines or SBC amendments in PDF format. Gemini parses and index structures dynamically.</p>
                 </div>
-                <span className="bg-amber-100 text-amber-800 border border-amber-200 text-3xs font-mono font-bold uppercase px-2 py-1 rounded">
-                  Admin Policy Enabled
+                <span className="bg-[#E8EFF7] text-[#1B365D] border border-[#CBDCEE] text-[9px] font-bold uppercase px-2 py-1 rounded">
+                  AUTH CONTRIBUTOR ACTIVE
                 </span>
               </div>
 
               <div className="p-6 space-y-6">
                 {/* Policy Warning banner */}
-                <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 text-xs text-slate-600 leading-relaxed flex gap-3">
-                  <AlertCircle className="w-5 h-5 text-slate-500 flex-shrink-0" />
+                <div className="bg-[#F8FAFC] p-4 rounded border border-[#CBDCEE] text-xs leading-relaxed flex gap-3">
+                  <AlertCircle className="w-5 h-5 text-[#2B6CB0] flex-shrink-0" />
                   <div>
-                    <strong className="font-semibold text-slate-700 block mb-0.5">Automated PDF Parsing Active</strong>
-                    Manual text-based entry has been deactivated in favor of multi-modal PDF parsing. Uploading a PDF will automatically register standard groups, build indexed code sections, and register custom self-learning memory overrides.
+                    <strong className="font-mono text-[11px] font-bold text-[#1B365D] block mb-0.5 uppercase">MANUAL COMPONENT ENTRY RESTRICTED</strong>
+                    <span className="text-slate-600 font-sans text-[11px]">
+                      Manual text entries have been disabled to secure integrity. Multi-modal PDF ingestion automatically establishes parent standards, parses section metrics, and programs learned override directives.
+                    </span>
                   </div>
                 </div>
 
@@ -281,10 +288,10 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
                     onDragLeave={handleDragLeave}
                     onDrop={handleDrop}
                     onClick={() => document.getElementById('pdf-file-input')?.click()}
-                    className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-4 ${
+                    className={`border-2 border-dashed rounded p-8 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-4 ${
                       isDragOver 
-                        ? 'border-blue-500 bg-blue-50/40 shadow-sm' 
-                        : 'border-slate-300 hover:border-slate-400 bg-slate-50/50 hover:bg-slate-50'
+                        ? 'border-[#2B6CB0] bg-[#E8EFF7]/40 shadow-inner' 
+                        : 'border-[#CBDCEE] hover:border-[#2B6CB0] bg-slate-50/50 hover:bg-[#F8FAFC]'
                     }`}
                   >
                     <input
@@ -294,13 +301,13 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
                       onChange={handleFileChange}
                       className="hidden"
                     />
-                    <UploadCloud className={`w-12 h-12 transition-transform ${isDragOver ? 'scale-110 text-blue-600' : 'text-slate-400'}`} />
-                    <div>
-                      <p className="text-sm font-semibold text-slate-700">
-                        Drag and drop your building code PDF here, or <span className="text-blue-600 hover:underline">browse files</span>
+                    <UploadCloud className={`w-12 h-12 transition-transform ${isDragOver ? 'scale-110 text-[#2B6CB0]' : 'text-slate-400'}`} />
+                    <div className="font-mono">
+                      <p className="text-xs font-bold text-[#1B365D]">
+                        DRAG & DROP BUILDING STANDARDS PDF HERE, OR <span className="text-[#2B6CB0] underline">BROWSE LOCAL DISK</span>
                       </p>
-                      <p className="text-3xs text-slate-400 mt-1.5 uppercase font-bold tracking-wide">
-                        Supports SBC, NFPA, and local municipal mandates up to 15MB
+                      <p className="text-[10px] text-slate-400 mt-1.5 uppercase font-medium">
+                        Supports SBC, NFPA guidelines, IPC amendments up to 15MB
                       </p>
                     </div>
                   </div>
@@ -308,24 +315,24 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
 
                 {/* Selected File Card */}
                 {selectedFile && !isAnalyzing && !analysisResult && (
-                  <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 flex items-center justify-between animate-fadeIn">
+                  <div className="bg-[#F8FAFC] p-4 rounded border border-[#CBDCEE] flex items-center justify-between animate-fadeIn">
                     <div className="flex items-center gap-3">
-                      <div className="p-2.5 bg-red-100 text-red-600 rounded-lg">
+                      <div className="p-2.5 bg-rose-50 text-rose-600 border border-rose-200 rounded">
                         <FileText className="w-6 h-6" />
                       </div>
-                      <div>
-                        <p className="text-xs font-bold text-slate-800 font-mono truncate max-w-md">
+                      <div className="font-mono text-left">
+                        <p className="text-xs font-bold text-[#1B365D] truncate max-w-md">
                           {selectedFile.name}
                         </p>
-                        <p className="text-3xs text-slate-400 font-mono">
-                          {(selectedFile.size / 1024 / 1024).toFixed(2)} MB • PDF Document
+                        <p className="text-[10px] text-slate-400 mt-0.5">
+                          {(selectedFile.size / 1024 / 1024).toFixed(2)} MB • PDF DRAWINGS/DOCS
                         </p>
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => setSelectedFile(null)}
-                      className="text-slate-400 hover:text-slate-600 p-1.5 hover:bg-slate-200/50 rounded-lg cursor-pointer transition-colors"
+                      className="text-slate-400 hover:text-slate-600 p-1.5 hover:bg-slate-200/50 rounded cursor-pointer transition-colors"
                       title="Remove file"
                     >
                       <X className="w-4 h-4" />
@@ -335,23 +342,20 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
 
                 {/* Error Display */}
                 {analysisError && (
-                  <div className="bg-red-50 border border-red-200 text-red-800 p-5 rounded-lg space-y-3 animate-fadeIn">
+                  <div className="bg-rose-50 border border-rose-200 text-rose-800 p-5 rounded space-y-3 animate-fadeIn font-mono">
                     <div className="flex items-start gap-3">
-                      <AlertTriangle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+                      <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
                       <div>
-                        <h4 className="text-xs font-bold">{analysisError.message}</h4>
-                        <p className="text-3xs text-red-700/90 mt-1 leading-relaxed">
+                        <h4 className="text-xs font-bold uppercase">Ingestion Fault Registered</h4>
+                        <p className="text-[10px] text-rose-700/90 mt-1 leading-relaxed">
                           {analysisError.details}
                         </p>
                       </div>
                     </div>
                     {analysisError.isConfigError && (
-                      <div className="bg-white/80 border border-red-100 p-3 rounded-md text-3xs text-red-800 leading-relaxed font-sans mt-2">
-                        <span className="font-bold block mb-1">How to configure Secrets in AI Studio:</span>
-                        1. Click on the <strong>Settings</strong> cog icon at the top right of your screen. <br />
-                        2. Under <strong>API Keys / Secrets</strong>, click on "Add Secret". <br />
-                        3. Add a key named <code>GEMINI_API_KEY</code> with your Google AI Studio API Key as the value. <br />
-                        4. Save changes. The system will load the credentials automatically!
+                      <div className="bg-white/80 border border-rose-200 p-3 rounded text-[10px] text-rose-900 leading-relaxed font-sans mt-2">
+                        <span className="font-bold font-mono block mb-1 text-rose-950">RECOVERY PROCEDURES:</span>
+                        Please coordinate with administrators to ensure that the server's <code>GEMINI_API_KEY</code> environment variable is successfully declared under the AI Studio settings menu. This system requires model permissions to compile PDF structures.
                       </div>
                     )}
                   </div>
@@ -359,23 +363,23 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
 
                 {/* AI Analysis Progress Indicator */}
                 {isAnalyzing && (
-                  <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 space-y-4 text-center animate-fadeIn">
-                    <Loader2 className="w-8 h-8 text-blue-600 animate-spin mx-auto" />
+                  <div className="bg-[#F8FAFC] p-6 rounded border border-[#CBDCEE] space-y-4 text-center animate-fadeIn font-mono">
+                    <Loader2 className="w-8 h-8 text-[#2B6CB0] animate-spin mx-auto" />
                     <div>
-                      <h4 className="text-xs font-bold text-slate-800">Gemini Multi-Modal Comprehension Engine Active</h4>
-                      <p className="text-3xs text-slate-400 mt-1 uppercase font-bold tracking-wider">Do not close this tab or reload the application</p>
+                      <h4 className="text-xs font-bold text-[#1B365D] uppercase tracking-wider">GEMINI MULTI-MODAL SYNTHESIZER ONLINE</h4>
+                      <p className="text-[9px] text-slate-400 mt-1 uppercase font-semibold">Do not sever current socket or refresh active frame</p>
                     </div>
 
-                    <div className="max-w-md mx-auto bg-white rounded-lg border border-slate-200 p-4 text-left space-y-2 divide-y divide-slate-100 font-mono text-3xs text-slate-500">
+                    <div className="max-w-md mx-auto bg-white rounded border border-[#CBDCEE] p-4 text-left space-y-2 divide-y divide-[#CBDCEE]/60 text-[10px] text-slate-500">
                       {analysisProgress.map((prog, idx) => (
-                        <div key={idx} className="pt-2 first:pt-0 flex items-center gap-2 text-slate-600">
+                        <div key={idx} className="pt-2 first:pt-0 flex items-center gap-2 text-slate-600 font-sans">
                           <CheckSquare className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                           <span>{prog}</span>
                         </div>
                       ))}
                       <div className="pt-2 flex items-center gap-2 text-blue-600 font-bold animate-pulse">
                         <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
-                        <span>Processing with Gemini 3.5-Flash model...</span>
+                        <span>Compiling vector clusters with Gemini...</span>
                       </div>
                     </div>
                   </div>
@@ -383,86 +387,86 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
 
                 {/* Parsing Results Summary */}
                 {analysisResult && (
-                  <div className="space-y-6 animate-fadeIn">
-                    <div className="bg-emerald-50 border border-emerald-200 p-6 rounded-xl text-center space-y-3">
+                  <div className="space-y-6 animate-fadeIn font-mono">
+                    <div className="bg-emerald-50 border border-emerald-200 p-6 rounded text-center space-y-3">
                       <CheckCircle className="w-10 h-10 text-emerald-600 mx-auto" />
                       <div>
-                        <h4 className="text-sm font-bold text-emerald-900">PDF Ingestion Completed Successfully!</h4>
-                        <p className="text-xs text-emerald-700/90 mt-1">
-                          The document was successfully parsed, categorized, and integrated.
+                        <h4 className="text-xs font-bold text-emerald-900 uppercase tracking-widest">INGESTION MATRIX COMPLETED</h4>
+                        <p className="text-[11px] text-emerald-700 mt-1 font-sans">
+                          Building standard document parsed, tokenized, and committed to local search trees.
                         </p>
                       </div>
                     </div>
 
                     {/* Stats Grid */}
                     <div className="grid grid-cols-2 gap-4">
-                      <div className="bg-slate-50 border border-slate-200 p-4 rounded-lg">
-                        <span className="text-3xs uppercase font-bold tracking-wider text-slate-400 block">Standard Prefix Registered</span>
-                        <span className="font-mono text-xs font-extrabold text-blue-700 mt-1 block">{analysisResult.standardName}</span>
-                        <span className="text-3xs text-slate-500 font-medium truncate block mt-0.5">{analysisResult.standardFullName}</span>
+                      <div className="bg-[#F8FAFC] border border-[#CBDCEE] p-4 rounded">
+                        <span className="text-[9px] uppercase font-bold tracking-wider text-slate-400 block">STANDARD REGISTRY PREFIX</span>
+                        <span className="font-mono text-xs font-extrabold text-[#1B365D] mt-1 block">{analysisResult.standardName}</span>
+                        <span className="text-[9px] text-slate-500 truncate block mt-0.5">{analysisResult.standardFullName}</span>
                       </div>
-                      <div className="bg-slate-50 border border-slate-200 p-4 rounded-lg">
-                        <span className="text-3xs uppercase font-bold tracking-wider text-slate-400 block">Engineering Category</span>
+                      <div className="bg-[#F8FAFC] border border-[#CBDCEE] p-4 rounded">
+                        <span className="text-[9px] uppercase font-bold tracking-wider text-slate-400 block">COMMITMENT CLASSIFICATION</span>
                         <span className="font-sans text-xs font-bold text-slate-800 mt-1 block">{analysisResult.standardCategory}</span>
-                        <span className="text-3xs text-slate-500 font-medium block mt-0.5">Standards Hierarchy Root</span>
+                        <span className="text-[9px] text-slate-500 block mt-0.5">Assigned Core Node root</span>
                       </div>
                     </div>
 
                     {/* Integrated list breakdown */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
                       <div className="space-y-3">
-                        <h5 className="text-2xs uppercase tracking-wider font-extrabold text-slate-500 flex items-center gap-1.5">
-                          <BookOpen className="w-4 h-4 text-blue-500" />
-                          <span>Registered Code Sections ({analysisResult.sectionsCount})</span>
+                        <h5 className="text-[10px] uppercase tracking-wider font-extrabold text-[#1B365D] flex items-center gap-1.5 border-b border-[#CBDCEE] pb-1.5">
+                          <BookOpen className="w-4 h-4 text-[#2B6CB0]" />
+                          <span>REGISTERED SECTIONS ({analysisResult.sectionsCount})</span>
                         </h5>
-                        <div className="border border-slate-200 rounded-lg max-h-48 overflow-y-auto bg-white divide-y divide-slate-100">
+                        <div className="border border-[#CBDCEE] rounded max-h-48 overflow-y-auto bg-white divide-y divide-slate-100">
                           {analysisResult.sections.length > 0 ? (
                             analysisResult.sections.map((sec, idx) => (
                               <div key={idx} className="p-3 text-xs">
-                                <span className="font-mono text-3xs font-bold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200/50 uppercase mr-2">{sec.number}</span>
+                                <span className="font-mono text-[9px] font-bold bg-[#E8EFF7] text-[#1B365D] px-1.5 py-0.5 rounded border border-[#CBDCEE] uppercase mr-2">{sec.number}</span>
                                 <strong className="font-semibold text-slate-800">{sec.title}</strong>
                               </div>
                             ))
                           ) : (
-                            <p className="p-4 text-3xs text-slate-400 font-mono text-center">No standard sections extracted.</p>
+                            <p className="p-4 text-[10px] text-slate-400 text-center">No standard sections extracted.</p>
                           )}
                         </div>
                       </div>
 
                       <div className="space-y-3">
-                        <h5 className="text-2xs uppercase tracking-wider font-extrabold text-slate-500 flex items-center gap-1.5">
+                        <h5 className="text-[10px] uppercase tracking-wider font-extrabold text-[#1B365D] flex items-center gap-1.5 border-b border-[#CBDCEE] pb-1.5">
                           <Brain className="w-4 h-4 text-emerald-500" />
-                          <span>Adaptive Override Rules ({analysisResult.memoriesCount})</span>
+                          <span>ADAPTIVE OVERRIDE BLOCKS ({analysisResult.memoriesCount})</span>
                         </h5>
-                        <div className="border border-slate-200 rounded-lg max-h-48 overflow-y-auto bg-white divide-y divide-slate-100">
+                        <div className="border border-[#CBDCEE] rounded max-h-48 overflow-y-auto bg-white divide-y divide-slate-100">
                           {analysisResult.memories.length > 0 ? (
                             analysisResult.memories.map((mem, idx) => (
                               <div key={idx} className="p-3 text-xs space-y-1">
                                 <div className="flex items-center gap-1.5">
-                                  <span className="bg-emerald-50 text-emerald-700 border border-emerald-100 text-3xs px-1.5 py-0.2 rounded font-bold uppercase">Priority Override</span>
+                                  <span className="bg-emerald-50 text-emerald-700 border border-emerald-100 text-[9px] px-1.5 py-0.2 rounded font-bold uppercase">Override Active</span>
                                   <strong className="font-semibold text-slate-800">{mem.topic}</strong>
                                 </div>
-                                <p className="text-3xs text-slate-500 italic">"Trigger context: {mem.contextQuery}"</p>
+                                <p className="text-[10px] text-slate-500 italic font-sans">"Trigger: {mem.contextQuery}"</p>
                               </div>
                             ))
                           ) : (
-                            <p className="p-4 text-3xs text-slate-400 font-mono text-center">No priority overrides extracted.</p>
+                            <p className="p-4 text-[10px] text-slate-400 text-center">No priority overrides extracted.</p>
                           )}
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex justify-end pt-4 border-t border-slate-100">
+                    <div className="flex justify-end pt-4 border-t border-[#CBDCEE]">
                       <button
                         type="button"
                         onClick={() => {
                           setAnalysisResult(null);
                           setSelectedFile(null);
                         }}
-                        className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg text-xs font-semibold shadow-sm transition-colors cursor-pointer"
+                        className="flex items-center gap-2 bg-[#1B365D] hover:bg-[#2B6CB0] text-white px-5 py-2 rounded text-xs font-bold uppercase cursor-pointer"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
-                        <span>Register Another Document</span>
+                        <span>REGISTER ANOTHER COMPLIANCE PDF</span>
                       </button>
                     </div>
                   </div>
@@ -471,7 +475,7 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
 
               {/* Ingestion Actions Footer */}
               {!isAnalyzing && !analysisResult && (
-                <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-3">
+                <div className="px-6 py-4 bg-[#F8FAFC] border-t border-[#CBDCEE] flex justify-end gap-3 font-mono">
                   <button
                     type="button"
                     onClick={() => {
@@ -479,7 +483,7 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
                       setSelectedFile(null);
                       setAnalysisError(null);
                     }}
-                    className="px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold rounded-lg transition-colors cursor-pointer"
+                    className="px-4 py-2 border border-[#CBDCEE] hover:bg-slate-50 text-slate-700 text-xs font-bold rounded uppercase transition-colors cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -487,14 +491,14 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
                     type="button"
                     disabled={!selectedFile}
                     onClick={handleUploadPDF}
-                    className={`flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold shadow-sm transition-colors cursor-pointer ${
+                    className={`flex items-center gap-2 px-5 py-2 rounded text-xs font-bold uppercase shadow-sm transition-colors cursor-pointer ${
                       selectedFile 
-                        ? 'bg-blue-600 hover:bg-blue-700 text-white' 
-                        : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                        ? 'bg-[#1B365D] hover:bg-[#2B6CB0] text-white border border-[#1E3A5F]' 
+                        : 'bg-slate-150 text-slate-400 cursor-not-allowed border border-transparent'
                     }`}
                   >
-                    <Sparkles className="w-4 h-4" />
-                    <span>Analyze and Ingest Document</span>
+                    <Sparkles className="w-4 h-4 text-[#4299E1]" />
+                    <span>Analyze & Commit Document</span>
                   </button>
                 </div>
               )}
@@ -504,26 +508,26 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
           /* BROWSE AND SEARCH LIST */
           <div className="space-y-6">
             {/* Search Filter Bar */}
-            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-4 items-center">
+            <div className="bg-white p-4 rounded border border-[#CBDCEE] shadow-3xs flex flex-col md:flex-row gap-4 items-center font-mono">
               <div className="relative flex-1 w-full">
-                <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
                 <input
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search code sections, keywords, standard numbers (e.g., 'SBC 801 Section 10', 'corridor width')..."
-                  className="w-full pl-10 pr-4 py-2 border border-slate-300 bg-slate-50/50 rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
+                  placeholder="Query registered code nodes, categories, keywords, identifiers..."
+                  className="w-full pl-10 pr-4 py-2.5 border border-slate-300 bg-slate-50 focus:bg-white rounded text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#2B6CB0] focus:border-[#2B6CB0] transition-all font-sans font-medium"
                 />
               </div>
 
-              <div className="flex gap-3 w-full md:w-auto flex-shrink-0">
-                <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg">
-                  <Filter className="w-3.5 h-3.5 text-slate-400" />
-                  <span className="text-3xs text-slate-500 uppercase font-bold tracking-wider">Group:</span>
+              <div className="flex flex-wrap gap-3 w-full md:w-auto flex-shrink-0">
+                <div className="flex items-center gap-1 bg-[#F8FAFC] border border-[#CBDCEE] px-3 py-1.5 rounded">
+                  <Filter className="w-3.5 h-3.5 text-[#2B6CB0]" />
+                  <span className="text-[9px] text-slate-500 uppercase font-bold tracking-wider">Group:</span>
                   <select
                     value={selectedStandardId}
                     onChange={(e) => setSelectedStandardId(e.target.value)}
-                    className="bg-transparent border-none text-xs text-slate-700 font-semibold focus:outline-none ml-1 cursor-pointer"
+                    className="bg-transparent border-none text-xs text-slate-700 font-bold focus:outline-none ml-1 cursor-pointer"
                   >
                     <option value="All">All Standards</option>
                     {standards.map(s => (
@@ -532,13 +536,13 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
                   </select>
                 </div>
 
-                <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg">
-                  <Filter className="w-3.5 h-3.5 text-slate-400" />
-                  <span className="text-3xs text-slate-500 uppercase font-bold tracking-wider">Category:</span>
+                <div className="flex items-center gap-1 bg-[#F8FAFC] border border-[#CBDCEE] px-3 py-1.5 rounded">
+                  <Filter className="w-3.5 h-3.5 text-[#2B6CB0]" />
+                  <span className="text-[9px] text-slate-500 uppercase font-bold tracking-wider">Category:</span>
                   <select
                     value={selectedCategory}
                     onChange={(e) => setSelectedCategory(e.target.value)}
-                    className="bg-transparent border-none text-xs text-slate-700 font-semibold focus:outline-none ml-1 cursor-pointer"
+                    className="bg-transparent border-none text-xs text-slate-700 font-bold focus:outline-none ml-1 cursor-pointer"
                   >
                     {categories.map(c => (
                       <option key={c} value={c}>{c}</option>
@@ -549,9 +553,9 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
             </div>
 
             {/* Total Results Summary */}
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-500 font-medium">
-                Showing <strong className="text-slate-800">{filteredSections.length}</strong> sections of <strong className="text-slate-800">{allSections.length}</strong> total registered building codes
+            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-slate-500">
+              <span>
+                FILTER RESULTS MATCHED: <strong className="text-slate-800 font-extrabold">{filteredSections.length} CODE CHIPS</strong> IN COMPILATION
               </span>
             </div>
 
@@ -562,28 +566,28 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
                   <div
                     key={sec.id}
                     id={`section-card-${sec.id}`}
-                    className="bg-white rounded-xl border border-slate-200 shadow-sm hover:border-slate-300 transition-all overflow-hidden"
+                    className="bg-white rounded border border-[#CBDCEE] shadow-2xs hover:border-[#2B6CB0]/40 hover:shadow-xs transition-all overflow-hidden"
                   >
                     {/* Header */}
-                    <div className="px-6 py-4 bg-slate-50/50 border-b border-slate-100 flex items-center justify-between">
+                    <div className="px-6 py-4 bg-[#F8FAFC] border-b border-[#CBDCEE] flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono">
                       <div className="flex items-center gap-3">
-                        <span className="font-mono text-xs font-bold bg-blue-50 text-blue-700 px-2.5 py-1 rounded border border-blue-100 uppercase">
+                        <span className="text-[10px] font-bold bg-[#E8EFF7] text-[#1B365D] px-2.5 py-1 rounded border border-[#CBDCEE] uppercase shrink-0">
                           {sec.number}
                         </span>
-                        <h4 className="font-display font-bold text-sm text-slate-800">
+                        <h4 className="font-display font-bold text-sm text-[#1B365D] font-sans">
                           {sec.title}
                         </h4>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 text-[9px] tracking-wide font-bold">
                         {sec.author && (
-                          <span className="text-3xs font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-100">
-                            By {sec.author}
+                          <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 uppercase">
+                            INGESTED BY {sec.author}
                           </span>
                         )}
-                        <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 uppercase font-semibold">
+                        <span className="px-2 py-0.5 rounded bg-[#EDF2F7] text-slate-600 uppercase border border-slate-200">
                           {sec.category}
                         </span>
-                        <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 uppercase font-medium">
+                        <span className="px-2 py-0.5 rounded bg-[#E8EFF7] text-[#1B365D] uppercase border border-[#CBDCEE]">
                           {sec.standardName}
                         </span>
                       </div>
@@ -596,12 +600,12 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
                       </p>
 
                       {/* Keywords footer */}
-                      <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap gap-1.5 items-center">
-                        <span className="text-3xs uppercase font-mono text-slate-400 font-bold mr-1">Keywords:</span>
+                      <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap gap-1.5 items-center font-mono">
+                        <span className="text-[9px] uppercase text-slate-400 font-bold mr-1">CROSS-REFERENCE TOKENS:</span>
                         {sec.keywords.map((kw, idx) => (
                           <span
                             key={idx}
-                            className="text-3xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded border border-slate-200/50"
+                            className="text-[9px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded border border-slate-200/50"
                           >
                             {kw}
                           </span>
@@ -612,10 +616,10 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
                 ))}
               </div>
             ) : (
-              <div className="bg-white p-12 text-center rounded-xl border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-3">
+              <div className="bg-white p-12 text-center rounded border border-[#CBDCEE] shadow-sm flex flex-col items-center justify-center gap-3 font-mono">
                 <AlertCircle className="w-10 h-10 text-slate-400" />
-                <h4 className="font-display font-bold text-slate-800">No matching building code sections found</h4>
-                <p className="text-xs text-slate-500 max-w-md">Try modifying your filters, clearing the search query, or add a custom code section yourself to expand the knowledge base.</p>
+                <h4 className="text-xs font-bold text-[#1B365D] uppercase">ZERO INDEX RECORDS MATCHED</h4>
+                <p className="text-xs text-slate-500 max-w-md font-sans">Adjust search keywords, expand query filters, or load high-fidelity PDF manuals via the ingestion portal to index custom compliance regulations.</p>
               </div>
             )}
           </div>

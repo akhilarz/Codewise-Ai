@@ -21,10 +21,10 @@ import {
 } from './lib/firebase';
 
 const CONTRIBUTORS = [
-  { email: "akhil98955@gmail.com", name: "Saudi Build Analyst" },
-  { email: "sarah.j@nfpa.org", name: "NFPA Fire Inspector" },
-  { email: "faisal.r@riyadh.gov.sa", name: "Riyadh Municipal Auditor" },
-  { email: "marcus.b@upc.org", name: "UPC Plumbing Expert" }
+  { email: "analyst.1@civiccode.ai", name: "Saudi Build Analyst" },
+  { email: "inspector.2@civiccode.ai", name: "NFPA Fire Inspector" },
+  { email: "auditor.3@civiccode.ai", name: "Riyadh Municipal Auditor" },
+  { email: "expert.4@civiccode.ai", name: "UPC Plumbing Expert" }
 ];
 
 export default function App() {
@@ -44,7 +44,7 @@ export default function App() {
   const [isQuerying, setIsQuerying] = useState(false);
 
   // Multi-user dynamic configuration
-  const [currentUser, setCurrentUser] = useState('akhil98955@gmail.com');
+  const [currentUser, setCurrentUser] = useState('analyst.1@civiccode.ai');
   const [isSyncing, setIsSyncing] = useState(false);
 
   const getContributorName = (email: string) => {
@@ -519,13 +519,15 @@ export default function App() {
       setChatHistory(finalHistory);
       localStorage.setItem('civiccode_chat_history', JSON.stringify(finalHistory));
 
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to query building code assistant:', error);
+      
+      const detailedErrorMessage = error?.message || "Failed to connect to the assistant service. Please verify your internet connection or check if the backend service is started.";
       
       const errorMsg: ChatMessage = {
         id: `msg-ai-err-${Date.now()}`,
         role: 'model',
-        text: "⚠️ **Connection Error**\n\nFailed to connect to the assistant service. Please verify your internet connection or check if the backend service is started.\n\n**Offline Database Search Lookup:**\n\n" + 
+        text: `⚠️ **Assistant Error**\n\n${detailedErrorMessage}\n\n**Offline Database Search Lookup:**\n\n` + 
           (matchedSections.length > 0 
             ? matchedSections.map(s => `* **${s.number} (${s.title})**: ${s.content}`).join('\n\n')
             : "No close building code records matched your question in our offline database."),

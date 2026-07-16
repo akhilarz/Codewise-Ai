@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ChatMessage, CodeSection, LearnedMemory } from '../types';
 import { 
   Send, ThumbsUp, ThumbsDown, BookOpen, Brain, 
-  Sparkles, RotateCcw, AlertTriangle, CheckCircle, HelpCircle, ArrowRight, Menu, X
+  Sparkles, RotateCcw, AlertTriangle, CheckCircle, HelpCircle, ArrowRight, Menu, X, RefreshCw
 } from 'lucide-react';
 import Markdown from 'react-markdown';
 
@@ -108,29 +108,34 @@ export default function AIAssistant({
   const matchedMemories = lastAiMessage?.matchedMemories || [];
 
   return (
-    <div className="flex-1 flex overflow-hidden bg-slate-50 relative">
+    <div className="flex-1 flex overflow-hidden bg-[#F4F7FA] relative bg-tech-grid">
       {/* LEFT PANEL: CHAT INTERFACE */}
-      <div className="flex-1 flex flex-col overflow-hidden border-r border-slate-200">
+      <div className="flex-1 flex flex-col overflow-hidden border-r border-[#D0D9E5]">
         {/* Chat Header */}
-        <header className="bg-white border-b border-slate-200 px-4 sm:px-6 py-4 flex items-center justify-between">
+        <header className="bg-white border-b border-[#D0D9E5] px-4 sm:px-6 py-4 flex items-center justify-between shadow-2xs">
           <div className="flex items-center gap-2 sm:gap-3">
             {onToggleSidebar && (
               <button
                 onClick={onToggleSidebar}
-                className="p-2 -ml-2 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
+                className="p-2 -ml-2 rounded text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
                 title="Toggle Sidebar"
               >
                 <Menu className="w-5 h-5" />
               </button>
             )}
-            <div className="p-2 bg-blue-50 text-blue-600 rounded-lg hidden xs:block">
-              <Sparkles className="w-5 h-5 animate-pulse" />
+            <div className="p-2 bg-[#E8EFF7] text-[#1B365D] border border-[#CBDCEE] rounded">
+              <Sparkles className="w-4 h-4 animate-pulse" />
             </div>
             <div>
-              <h3 className="text-sm font-display font-bold text-slate-800 leading-tight">Adaptive Egress & Plumbing Assistant</h3>
+              <h3 className="text-sm font-display font-bold text-[#1B365D] leading-tight flex items-center gap-2">
+                Egress, MEP & Fire Code Engine 
+                <span className="text-[10px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.2 rounded-full uppercase tracking-wider font-semibold">
+                  Active Audit
+                </span>
+              </h3>
               <div className="flex items-center gap-2 mt-0.5">
-                <span className="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
-                <p className="text-2xs sm:text-xs text-slate-500 font-mono">Assistant Connected • Overrides Active</p>
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <p className="text-[10px] text-slate-500 font-mono tracking-wider uppercase">SECURE VERIFIED • SYSTEM INTEGRATED</p>
               </div>
             </div>
           </div>
@@ -138,17 +143,17 @@ export default function AIAssistant({
           {/* Toggle References Pane Button */}
           <button
             onClick={() => setRightPanelOpen(!rightPanelOpen)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all border cursor-pointer ${
+            className={`px-3 py-1.5 rounded text-xs font-semibold font-mono flex items-center gap-1.5 transition-all border cursor-pointer ${
               rightPanelOpen 
-                ? 'bg-blue-50 border-blue-200 text-blue-700' 
-                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                ? 'bg-[#1B365D] border-[#1E3A5F] text-white' 
+                : 'bg-white border-[#CBDCEE] text-[#1B365D] hover:bg-slate-50'
             }`}
             title={rightPanelOpen ? "Hide Reference Panel" : "Show Reference Panel"}
           >
             <BookOpen className="w-4 h-4" />
-            <span className="hidden md:inline">{rightPanelOpen ? "Hide Info" : "Show Info"}</span>
+            <span className="hidden md:inline">{rightPanelOpen ? "HIDE SOURCES" : "SHOW SOURCES"}</span>
             {(matchedCodes.length > 0 || matchedMemories.length > 0) && (
-              <span className="px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-4xs font-bold leading-none font-mono">
+              <span className="px-1.5 py-0.5 rounded-sm bg-[#2B6CB0] text-white text-[9px] font-bold leading-none font-mono">
                 {matchedCodes.length + matchedMemories.length}
               </span>
             )}
@@ -156,55 +161,55 @@ export default function AIAssistant({
         </header>
 
         {/* Chat History Container */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
           {chatHistory.length === 0 ? (
             /* Blank state: guide + template suggestions */
             <div className="max-w-2xl mx-auto py-4 space-y-6">
               {/* Getting Started Guide */}
-              <div className="bg-gradient-to-br from-slate-900 to-slate-950 text-slate-100 rounded-2xl p-6 border border-slate-800/80 shadow-md relative overflow-hidden">
-                <div className="absolute right-0 bottom-0 opacity-10 transform translate-x-1/4 translate-y-1/4 pointer-events-none">
-                  <BookOpen className="w-64 h-64 text-white" />
+              <div className="bg-[#0B1E36] text-slate-100 rounded border border-[#1E3A5F] p-6 shadow-md relative overflow-hidden bg-tech-grid-dark">
+                <div className="absolute right-0 bottom-0 opacity-[0.03] transform translate-x-1/4 translate-y-1/4 pointer-events-none">
+                  <BookOpen className="w-80 h-80 text-white" />
                 </div>
                 
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="p-2 bg-blue-600 rounded-lg text-white">
+                  <div className="p-2 bg-[#2B6CB0] border border-[#4299E1]/30 rounded text-white">
                     <BookOpen className="w-5 h-5" />
                   </div>
-                  <h4 className="font-display font-bold text-sm text-white">How to Upload & Register Building Standards</h4>
+                  <h4 className="font-display font-bold text-sm text-white tracking-wide uppercase">TECHNICAL INGESTION PROTOCOL</h4>
                 </div>
 
                 <p className="text-xs text-slate-300 leading-relaxed mb-4">
-                  To teach the assistant custom regional codes, fire safety guidelines, or plumbing regulations:
+                  This assistant cross-references IBC, SBC, NFPA standards and evaluates live, active expert corrections dynamically. To expand and ingest custom regulations:
                 </p>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                  <div className="p-3 bg-slate-900/60 border border-slate-800/50 rounded-xl space-y-1">
-                    <div className="font-mono text-blue-400 font-bold">STEP 01</div>
-                    <div className="font-bold text-white">Go to Database</div>
-                    <p className="text-slate-400 text-3xs leading-normal">
-                      Click the <strong className="text-slate-200">Standards Database</strong> tab in the left sidebar.
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono">
+                  <div className="p-3 bg-[#08162B]/80 border border-[#1E3A5F] rounded space-y-1">
+                    <div className="text-[10px] text-[#4299E1] font-bold">[STEP 01]</div>
+                    <div className="font-bold text-white uppercase text-[11px]">LOAD REGISTRY</div>
+                    <p className="text-slate-400 text-[10px] leading-relaxed">
+                      Navigate to the <strong className="text-slate-200">Standards Database</strong> module in the sidebar.
                     </p>
                   </div>
-                  <div className="p-3 bg-slate-900/60 border border-slate-800/50 rounded-xl space-y-1">
-                    <div className="font-mono text-blue-400 font-bold">STEP 02</div>
-                    <div className="font-bold text-white">Add Code Section</div>
-                    <p className="text-slate-400 text-3xs leading-normal">
-                      Click <strong className="text-slate-200">Add New Code Section</strong>. Paste regulation text from any PDF or document.
+                  <div className="p-3 bg-[#08162B]/80 border border-[#1E3A5F] rounded space-y-1">
+                    <div className="text-[10px] text-[#4299E1] font-bold">[STEP 02]</div>
+                    <div className="font-bold text-white uppercase text-[11px]">UPLOAD CODE / DOC</div>
+                    <p className="text-slate-400 text-[10px] leading-relaxed">
+                      Ingest standard PDF amendments. The AI parses, indexes, and extracts override conditions.
                     </p>
                   </div>
-                  <div className="p-3 bg-slate-900/60 border border-slate-800/50 rounded-xl space-y-1">
-                    <div className="font-mono text-blue-400 font-bold">STEP 03</div>
-                    <div className="font-bold text-white">Ask Assistant</div>
-                    <p className="text-slate-400 text-3xs leading-normal">
-                      Ask standard engineering questions. The system auto-retrieves and cites your custom rules!
+                  <div className="p-3 bg-[#08162B]/80 border border-[#1E3A5F] rounded space-y-1">
+                    <div className="text-[10px] text-[#4299E1] font-bold">[STEP 03]</div>
+                    <div className="font-bold text-white uppercase text-[11px]">RUN AUTO-AUDIT</div>
+                    <p className="text-slate-400 text-[10px] leading-relaxed">
+                      Submit MEP inquiries. The engine automatically matches specifications and references source material.
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="text-center space-y-2 pt-2">
-                <h4 className="font-display font-bold text-xs text-slate-800">Or Select a Sample Engineering Query</h4>
-                <p className="text-3xs text-slate-500 max-w-md mx-auto">Click any scenario below to evaluate how the assistant queries database context and applies active learning.</p>
+              <div className="text-center space-y-1.5 pt-2">
+                <h4 className="font-display font-bold text-xs text-[#1B365D] uppercase tracking-wider">SELECT BENCHMARK VERIFICATION SCENARIO</h4>
+                <p className="text-[10px] text-slate-500 max-w-md mx-auto font-mono">RUN PILOT INQUIRIES AGAINST REGISTERED SPECS:</p>
               </div>
 
               {/* Suggestions Grid */}
@@ -213,13 +218,13 @@ export default function AIAssistant({
                   <button
                     key={idx}
                     onClick={() => handleSuggestionClick(s.query)}
-                    className="p-4 text-left bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-all shadow-2xs group flex flex-col justify-between h-28 cursor-pointer"
+                    className="p-4 text-left bg-white hover:bg-[#E8EFF7] border border-[#D0D9E5] hover:border-[#3182CE]/50 rounded transition-all shadow-3xs flex flex-col justify-between h-28 cursor-pointer group"
                   >
-                    <div className="flex justify-between items-start w-full">
-                      <span className="text-3xs font-mono font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded border border-slate-200/50 uppercase">
+                    <div className="flex justify-between items-center w-full">
+                      <span className="text-[9px] font-mono font-bold bg-[#E8EFF7] text-[#1B365D] border border-[#CBDCEE] px-2 py-0.5 rounded uppercase">
                         {s.badge}
                       </span>
-                      <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 transition-colors" />
+                      <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#1B365D] transition-all" />
                     </div>
                     <p className="text-xs font-semibold text-slate-700 line-clamp-2 mt-2">
                       {s.query}
@@ -235,24 +240,24 @@ export default function AIAssistant({
                 const isUser = msg.role === 'user';
                 return (
                   <div key={msg.id} className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
-                    <div className={`max-w-2xl rounded-2xl p-5 border shadow-2xs flex flex-col gap-3 ${
+                    <div className={`w-full max-w-2xl rounded border p-5 shadow-3xs flex flex-col gap-3 ${
                       isUser 
-                        ? 'bg-blue-600 border-blue-700 text-white' 
-                        : 'bg-white border-slate-200 text-slate-800'
+                        ? 'bg-[#1B365D] border-[#1E3A5F] text-slate-100' 
+                        : 'bg-white border-[#CBDCEE] text-slate-800'
                     }`}>
                       {/* Sender identification */}
-                      <div className="flex items-center gap-2 border-b pb-2 mb-1" style={{ borderColor: isUser ? 'rgba(255,255,255,0.15)' : '#f1f5f9' }}>
+                      <div className="flex items-center gap-2 border-b pb-2 mb-1" style={{ borderColor: isUser ? 'rgba(255,255,255,0.1)' : '#E2E8F0' }}>
                         {isUser ? (
-                          <span className="text-3xs font-mono font-bold tracking-wider uppercase opacity-85">User Query</span>
+                          <span className="text-[9px] font-mono font-bold tracking-widest uppercase opacity-80">PROSE INQUIRY REGISTERED</span>
                         ) : (
                           <div className="flex items-center gap-1.5 justify-between w-full">
-                            <span className="text-3xs font-mono font-bold tracking-wider uppercase text-slate-400 flex items-center gap-1">
-                              <Sparkles className="w-3 h-3 text-blue-500 animate-pulse" />
-                              CivicCode Assistant
+                            <span className="text-[9px] font-mono font-bold tracking-widest uppercase text-slate-400 flex items-center gap-1">
+                              <Sparkles className="w-3 h-3 text-[#2B6CB0] animate-pulse" />
+                              CIVICCODE ASSISTANT VECTOR OUT
                             </span>
                             {msg.matchedMemories && msg.matchedMemories.length > 0 && (
-                              <span className="text-3xs font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-100 font-mono animate-pulse">
-                                Applied Custom Override ({msg.matchedMemories.length})
+                              <span className="text-[9px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono animate-pulse">
+                                CUSTOM OVERRIDE APPLIED
                               </span>
                             )}
                           </div>
@@ -262,50 +267,110 @@ export default function AIAssistant({
                       {/* Content text */}
                       <div className={isUser ? 'text-sm text-blue-50' : 'markdown-body text-xs'}>
                         {isUser ? (
-                          <p className="whitespace-pre-wrap">{msg.text}</p>
+                          <p className="whitespace-pre-wrap leading-relaxed">{msg.text}</p>
                         ) : (
                           <Markdown>{msg.text}</Markdown>
                         )}
                       </div>
 
-                      {/* Time and interactions (AI Only) */}
+                      {/* VISUALLY ISOLATE CODE REFERENCE CITATION CHIPS AND EXPANDABLE SOURCES FOR MOBILE */}
+                      {!isUser && msg.referencedSections && msg.referencedSections.length > 0 && (
+                        <div className="mt-3 pt-3 border-t border-slate-100 space-y-2">
+                          {/* COLLAPSIBLE SOURCE SECTION FOR MOBILE */}
+                          <div className="lg:hidden">
+                            <details className="group border border-[#D0D9E5] rounded bg-[#F8FAFC] overflow-hidden">
+                              <summary className="flex items-center justify-between px-3 py-2 bg-[#E8EFF7] cursor-pointer select-none">
+                                <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold text-[#1B365D]">
+                                  <BookOpen className="w-3.5 h-3.5 text-[#2B6CB0]" />
+                                  <span>VIEW CODES & CITATIONS ({msg.referencedSections.length})</span>
+                                </div>
+                                <span className="text-xs text-slate-500 font-bold group-open:rotate-180 transition-transform">▼</span>
+                              </summary>
+                              <div className="p-3 space-y-3 divide-y divide-slate-150">
+                                {msg.referencedSections.map((sec) => (
+                                  <div key={sec.id} className="pt-2.5 first:pt-0 space-y-1.5">
+                                    <div className="flex items-center justify-between">
+                                      <span className="font-mono text-[10px] font-bold text-[#1B365D] bg-[#E8EFF7] px-1.5 py-0.5 rounded border border-[#CBDCEE]">
+                                        {sec.number}
+                                      </span>
+                                      <span className="text-[9px] font-mono text-slate-400 uppercase tracking-wide font-bold">{sec.category}</span>
+                                    </div>
+                                    <h5 className="text-[11px] font-bold text-slate-700 font-display">{sec.title}</h5>
+                                    <p className="text-slate-500 text-[10px] leading-relaxed italic">{sec.content}</p>
+                                  </div>
+                                ))}
+                              </div>
+                            </details>
+                          </div>
+
+                          {/* INLINE BORDERED CITATION CARDS FOR DESKTOP */}
+                          <div className="hidden lg:block space-y-2">
+                            <div className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
+                              <BookOpen className="w-3.5 h-3.5 text-[#2B6CB0]" />
+                              <span>CITATIONS CITÉES EN CONTEXTE / REFERENCED CODES:</span>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              {msg.referencedSections.map((sec) => (
+                                <div key={sec.id} className="p-2.5 bg-[#F8FAFC] border border-[#CBDCEE] hover:border-[#2B6CB0]/40 transition-all rounded text-[11px] space-y-1">
+                                  <div className="flex items-center justify-between">
+                                    <span className="font-mono text-[9px] font-bold text-[#1B365D] bg-[#E8EFF7] px-1.5 py-0.2 rounded border border-[#CBDCEE]">
+                                      {sec.standardName || 'SBC'} {sec.number}
+                                    </span>
+                                    <span className="text-[8px] font-mono text-slate-400 uppercase font-semibold">{sec.category}</span>
+                                  </div>
+                                  <div className="font-bold text-slate-700 font-display text-[10px] truncate">{sec.title}</div>
+                                  <p className="text-slate-500 text-[9px] leading-normal line-clamp-2 italic">"{sec.content}"</p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Time and interactions (AI Only) - Formatted as DELIBERATE EXPERT-REVIEW PANEL */}
                       {!isUser && (
-                        <div className="flex items-center justify-between pt-3 border-t border-slate-100 mt-2">
-                          <span className="text-3xs text-slate-400 font-mono">
-                            {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between pt-3 border-t border-[#E2E8F0] mt-3 gap-2">
+                          <span className="text-[10px] text-slate-400 font-mono uppercase tracking-wider">
+                            GENERATED: {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} UTC
                           </span>
 
-                          <div className="flex items-center gap-2">
-                            <span className="text-3xs text-slate-400 font-mono font-bold uppercase mr-1">Feedback:</span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[9px] text-slate-400 font-mono font-bold uppercase tracking-wider mr-1">EXPERT AUDIT:</span>
                             <button
                               onClick={() => onRateResponse(msg.id, 'thumbs_up')}
-                              className={`p-1 rounded hover:bg-slate-100 transition-colors cursor-pointer ${
-                                msg.feedback === 'thumbs_up' ? 'text-emerald-600 bg-emerald-50' : 'text-slate-400'
+                              className={`px-2.5 py-1 rounded border font-mono text-[10px] font-bold uppercase transition-all flex items-center gap-1 cursor-pointer ${
+                                msg.feedback === 'thumbs_up' 
+                                  ? 'bg-emerald-50 border-emerald-500 text-emerald-700 shadow-sm' 
+                                  : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'
                               }`}
-                              title="Correct & Accurate"
+                              title="Verified as technically accurate"
                             >
-                              <ThumbsUp className="w-3.5 h-3.5" />
+                              <ThumbsUp className="w-3 h-3 text-emerald-600" />
+                              <span>VERIFIED</span>
                             </button>
                             <button
                               onClick={() => {
                                 onRateResponse(msg.id, 'thumbs_down');
                                 setTeachingMessageId(msg.id);
                               }}
-                              className={`p-1 rounded hover:bg-slate-100 transition-colors cursor-pointer ${
-                                msg.feedback === 'thumbs_down' ? 'text-rose-600 bg-rose-50' : 'text-slate-400'
+                              className={`px-2.5 py-1 rounded border font-mono text-[10px] font-bold uppercase transition-all flex items-center gap-1 cursor-pointer ${
+                                msg.feedback === 'thumbs_down' 
+                                  ? 'bg-rose-50 border-rose-500 text-rose-700 shadow-sm' 
+                                  : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'
                               }`}
-                              title="Needs Correction / Custom Override"
+                              title="Flag references or calculations as inaccurate"
                             >
-                              <ThumbsDown className="w-3.5 h-3.5" />
+                              <ThumbsDown className="w-3 h-3 text-rose-500" />
+                              <span>FLAG ERRATA</span>
                             </button>
                             <button
                               onClick={() => {
                                 setTeachingMessageId(msg.id);
                               }}
-                              className="text-3xs text-blue-600 bg-blue-50 hover:bg-blue-100 border border-blue-100 px-2 py-0.5 rounded-md font-semibold font-mono flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1 bg-[#1B365D] hover:bg-[#2B6CB0] border border-[#1E3A5F] text-[#DCE6F1] hover:text-white rounded font-bold font-mono text-[10px] uppercase flex items-center gap-1 cursor-pointer transition-all"
                             >
-                              <Brain className="w-2.5 h-2.5" />
-                              Add Custom Rule
+                              <Brain className="w-3 h-3 text-[#4299E1]" />
+                              <span>TEACH OVERRIDE</span>
                             </button>
                           </div>
                         </div>
@@ -317,60 +382,60 @@ export default function AIAssistant({
 
               {/* Teaching Overlay box for the specific message */}
               {teachingMessageId && (
-                <div className="p-5 bg-emerald-50 border border-emerald-200 rounded-2xl shadow-sm space-y-4 animate-slideIn">
+                <div className="p-5 bg-emerald-50 border border-emerald-200 rounded shadow-xs space-y-4 animate-slideIn">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Brain className="w-4 h-4 text-emerald-600 animate-pulse" />
-                      <h5 className="text-xs font-bold text-emerald-900 font-display">Provide Custom Correction & Custom Rules</h5>
+                      <h5 className="text-xs font-bold text-emerald-900 font-mono uppercase tracking-wider">REGISTER EXTRAPOLATED MANDATE OVERRIDE</h5>
                     </div>
                     <button 
                       onClick={() => setTeachingMessageId(null)}
-                      className="text-3xs text-slate-500 hover:text-slate-800 font-bold font-mono px-2 py-0.5 rounded border border-slate-200 bg-white"
+                      className="text-[10px] text-slate-500 hover:text-slate-800 font-bold font-mono px-2 py-0.5 rounded border border-slate-200 bg-white cursor-pointer"
                     >
-                      Close
+                      CANCEL
                     </button>
                   </div>
 
                   {teachSuccessMsg ? (
-                    <div className="p-3 bg-emerald-100/50 border border-emerald-300 rounded-lg text-emerald-900 text-xs flex items-center gap-2 font-medium">
+                    <div className="p-3 bg-emerald-100 border border-emerald-300 rounded text-emerald-900 text-xs flex items-center gap-2 font-mono font-bold uppercase">
                       <CheckCircle className="w-4 h-4 text-emerald-600" />
-                      Custom rule successfully saved! This will shape future answers.
+                      CUSTOM MANDATE RULE ENFORCED ON CONTEXT AGENT.
                     </div>
                   ) : (
-                    <form onSubmit={handleTeachSubmit} className="space-y-3">
-                      <p className="text-3xs text-emerald-800">
-                        Provide a custom override or correct an error. When a user asks about this topic again, the assistant retrieves this instruction and overrides baseline specifications.
+                    <form onSubmit={handleTeachSubmit} className="space-y-3 font-mono">
+                      <p className="text-[10px] text-emerald-800 leading-relaxed">
+                        Specify an overrides directive or correct a calculation error. Future inquiries matching this context will prioritize this rule over standard baseline specifications.
                       </p>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div>
-                          <label className="text-3xs font-bold text-emerald-800 uppercase block mb-1">Topic Name</label>
+                          <label className="text-[9px] font-bold text-emerald-800 uppercase block mb-1">MUNICIPAL TOPIC CODE</label>
                           <input 
                             type="text" 
                             required
-                            placeholder="e.g., SBC 801 High rise exit width"
+                            placeholder="e.g., SBC 801 Section 10 exit widths"
                             value={teachTopic}
                             onChange={(e) => setTeachTopic(e.target.value)}
-                            className="w-full text-xs p-2 border border-emerald-300 rounded-lg bg-white text-emerald-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                            className="w-full text-xs p-2 border border-emerald-300 rounded bg-white text-emerald-950 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                           />
                         </div>
                         <div>
-                          <label className="text-3xs font-bold text-emerald-800 uppercase block mb-1">Override Instruction</label>
+                          <label className="text-[9px] font-bold text-emerald-800 uppercase block mb-1">AUDIT OVERRIDE SPECIFICATION</label>
                           <input 
                             type="text" 
                             required
-                            placeholder="e.g., Must use 1200mm exit width, not 1100mm, for Riyadh municipal"
+                            placeholder="e.g., Min egress corridor is 1200mm, overriding standard 1100mm"
                             value={teachCorrection}
                             onChange={(e) => setTeachCorrection(e.target.value)}
-                            className="w-full text-xs p-2 border border-emerald-300 rounded-lg bg-white text-emerald-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                            className="w-full text-xs p-2 border border-emerald-300 rounded bg-white text-emerald-950 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                           />
                         </div>
                       </div>
                       <div className="flex justify-end pt-1">
                         <button 
                           type="submit"
-                          className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                          className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-bold uppercase cursor-pointer"
                         >
-                          Save Custom Rule
+                          ENFORCE RULE
                         </button>
                       </div>
                     </form>
@@ -381,13 +446,17 @@ export default function AIAssistant({
               {/* Typing indicator */}
               {isQuerying && (
                 <div className="flex justify-start">
-                  <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs flex items-center gap-3">
-                    <div className="flex gap-1">
-                      <span className="w-1.5 h-1.5 bg-blue-600 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></span>
-                      <span className="w-1.5 h-1.5 bg-blue-600 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></span>
-                      <span className="w-1.5 h-1.5 bg-blue-600 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></span>
+                  <div className="bg-white border border-[#CBDCEE] rounded p-5 shadow-inner w-full max-w-lg space-y-3 bg-tech-grid">
+                    <div className="flex items-center gap-3">
+                      <RefreshCw className="w-4 h-4 text-[#2B6CB0] animate-spin" />
+                      <span className="text-xs font-mono uppercase text-[#1B365D] font-bold tracking-wider animate-pulse">
+                        CROSS-REFERENCING STANDARDS DATABASE...
+                      </span>
                     </div>
-                    <span className="text-3xs font-mono uppercase text-slate-400 font-bold">Retrieving standard and thinking...</span>
+                    <div className="space-y-1 pl-7 text-[10px] text-slate-500 font-mono">
+                      <p>• Scanning SBC/NFPA structural vectors & egress constraints...</p>
+                      <p>• Reviewing active adaptive override memory cash blocks...</p>
+                    </div>
                   </div>
                 </div>
               )}
@@ -398,27 +467,28 @@ export default function AIAssistant({
         </div>
 
         {/* Input Prompt bar */}
-        <div className="p-4 bg-white border-t border-slate-200">
+        <div className="p-4 bg-white border-t border-[#CBDCEE] flex-shrink-0">
           <form onSubmit={handleSend} className="max-w-3xl mx-auto flex gap-2">
             <input
               type="text"
               id="prompt-input"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              placeholder="Ask an engineering or building code question (e.g., 'SBC corridor width limitations')..."
-              className="flex-1 border border-slate-300 bg-slate-50/50 hover:bg-slate-50 focus:bg-white rounded-xl px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+              placeholder="Query building code specifications, egress limitations, plumbing loads..."
+              className="flex-1 border border-slate-300 bg-slate-50 focus:bg-white rounded px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#2B6CB0] focus:border-[#2B6CB0] transition-all font-sans font-medium"
             />
             <button
               type="submit"
               id="send-btn"
               disabled={!inputText.trim() || isQuerying}
-              className={`p-2.5 rounded-xl text-white font-semibold transition-colors flex items-center justify-center cursor-pointer ${
+              className={`p-2.5 rounded text-white font-mono font-bold text-xs uppercase transition-all flex items-center justify-center cursor-pointer px-4 gap-1.5 ${
                 inputText.trim() && !isQuerying 
-                  ? 'bg-blue-600 hover:bg-blue-700 shadow-sm' 
-                  : 'bg-slate-300 cursor-not-allowed'
+                  ? 'bg-[#1B365D] hover:bg-[#2B6CB0] shadow-sm' 
+                  : 'bg-slate-300 cursor-not-allowed text-slate-500'
               }`}
             >
-              <Send className="w-4 h-4" />
+              <span className="hidden sm:inline">SEND INQUIRY</span>
+              <Send className="w-3.5 h-3.5" />
             </button>
           </form>
         </div>
@@ -434,21 +504,21 @@ export default function AIAssistant({
 
       {/* RIGHT PANEL: CONTEXT DRAWERS & SIDEBAR INFO */}
       <div 
-        className={`fixed lg:static inset-y-0 right-0 z-40 bg-slate-50 overflow-y-auto flex flex-col transition-all duration-300 border-slate-200 ${
+        className={`fixed lg:static inset-y-0 right-0 z-40 bg-[#EDF2F7] overflow-y-auto flex flex-col transition-all duration-300 border-[#CBDCEE] ${
           rightPanelOpen 
             ? 'translate-x-0 w-80 p-5 opacity-100 border-l' 
             : 'translate-x-full lg:translate-x-0 lg:w-0 lg:p-0 lg:opacity-0 lg:border-l-0 overflow-hidden'
         }`}
       >
-        <div className="min-w-[280px] flex flex-col gap-5 flex-1">
-          <div className="flex items-center justify-between">
+        <div className="min-w-[280px] flex flex-col gap-5 flex-1 font-mono">
+          <div className="flex items-center justify-between pb-3 border-b border-[#CBDCEE]">
             <div>
-              <h4 className="text-3xs font-bold text-slate-400 uppercase font-mono tracking-wider">Active Reference Insights</h4>
-              <p className="text-3xs text-slate-500">Live indicators showing referenced documents and overrides applied to match this conversation's context.</p>
+              <h4 className="text-[10px] font-bold text-[#1B365D] uppercase tracking-wider">CONTEXT MONITOR PANEL</h4>
+              <p className="text-[9px] text-slate-500 mt-0.5">Real-time compilation of references matched in this active loop.</p>
             </div>
             <button
               onClick={() => setRightPanelOpen(false)}
-              className="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-150 transition-colors cursor-pointer"
+              className="p-1 rounded text-slate-400 hover:text-slate-600 hover:bg-[#CBDCEE]/40 transition-colors cursor-pointer"
               title="Hide Info"
             >
               <X className="w-5 h-5" />
@@ -456,53 +526,55 @@ export default function AIAssistant({
           </div>
 
           {/* Section 1: Applied Learned Memories */}
-          <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+          <div className="bg-white p-4 rounded border border-[#CBDCEE] space-y-3 shadow-3xs">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 bg-emerald-100 rounded-md text-emerald-600">
-                <Brain className="w-4 h-4" />
+              <div className="p-1.5 bg-emerald-50 rounded text-emerald-700 border border-emerald-100">
+                <Brain className="w-3.5 h-3.5" />
               </div>
-              <span className="text-xs font-bold text-slate-800 font-display">Matched Lessons</span>
+              <span className="text-[10px] font-bold text-[#1B365D] uppercase tracking-wider">LEARNED MANDATES</span>
             </div>
 
             {matchedMemories.length > 0 ? (
               <div className="space-y-2">
                 {matchedMemories.map((mem) => (
-                  <div key={mem.id} className="p-2.5 bg-emerald-50/50 border border-emerald-100 rounded-lg text-3xs text-slate-600 leading-relaxed">
-                    <div className="font-semibold text-emerald-900 mb-0.5">{mem.topic}</div>
-                    <p className="italic">"Override: {mem.correction}"</p>
+                  <div key={mem.id} className="p-2.5 bg-emerald-50/40 border border-emerald-100 rounded text-[10px] leading-relaxed">
+                    <div className="font-bold text-emerald-900 mb-0.5">[{mem.topic}]</div>
+                    <p className="italic text-slate-600 font-sans">"Override: {mem.correction}"</p>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-3xs text-slate-400 italic">No custom user overrides applied during the last turn. Prompt used purely standard references.</p>
+              <p className="text-[9px] text-slate-400 italic font-sans leading-relaxed">
+                No active custom overrides matched during the last query vector. The assistant is reading pure baseline codes.
+              </p>
             )}
           </div>
 
           {/* Section 2: Referenced Building Codes */}
-          <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-3 flex-1 flex flex-col">
+          <div className="bg-white p-4 rounded border border-[#CBDCEE] space-y-3 flex-1 flex flex-col shadow-3xs">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 bg-blue-100 rounded-md text-blue-600">
-                <BookOpen className="w-4 h-4" />
+              <div className="p-1.5 bg-[#E8EFF7] rounded text-[#1B365D] border border-[#CBDCEE]">
+                <BookOpen className="w-3.5 h-3.5" />
               </div>
-              <span className="text-xs font-bold text-slate-800 font-display">Retrieved Code Sections</span>
+              <span className="text-[10px] font-bold text-[#1B365D] uppercase tracking-wider">RETRIEVED VECTOR NODES</span>
             </div>
 
             {matchedCodes.length > 0 ? (
-              <div className="space-y-2 overflow-y-auto max-h-[300px] flex-1">
+              <div className="space-y-2.5 overflow-y-auto max-h-[350px] flex-1 pr-1">
                 {matchedCodes.map((sec) => (
-                  <div key={sec.id} className="p-2.5 bg-blue-50/30 border border-blue-100 rounded-lg text-3xs space-y-1">
-                    <div className="font-semibold text-blue-900 flex justify-between">
+                  <div key={sec.id} className="p-2.5 bg-[#F8FAFC] border border-[#CBDCEE] hover:border-[#2B6CB0]/30 transition-all rounded text-[10px] space-y-1">
+                    <div className="font-bold text-[#1B365D] flex justify-between">
                       <span>{sec.number}</span>
-                      <span className="text-4xs text-slate-400 font-normal uppercase">{sec.category}</span>
+                      <span className="text-[8px] text-slate-400 font-normal uppercase tracking-wider">{sec.category}</span>
                     </div>
-                    <div className="font-bold text-slate-700 leading-tight">{sec.title}</div>
-                    <p className="text-slate-500 line-clamp-3">{sec.content}</p>
+                    <div className="font-bold text-slate-700 leading-tight font-sans text-[10px]">{sec.title}</div>
+                    <p className="text-slate-500 font-sans text-[9px] leading-relaxed italic">"{sec.content}"</p>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-3xs text-slate-400 italic flex-1 flex items-center justify-center text-center">
-                No code sections loaded in context. Ask a question to automatically retrieve the closest standard specifications.
+              <p className="text-[9px] text-slate-400 italic font-sans flex-1 flex items-center justify-center text-center leading-relaxed">
+                No code records currently indexed in chat history context. Submit a query to automatically fetch the closest standard specifications.
               </p>
             )}
           </div>

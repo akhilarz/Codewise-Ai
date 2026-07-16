@@ -11,15 +11,30 @@ const PORT = 3000;
 
 app.use(express.json());
 
-// Initialize Gemini SDK with named parameters and custom header for telemetry
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY || "",
-  httpOptions: {
-    headers: {
-      "User-Agent": "aistudio-build",
-    },
-  },
-});
+// Confirm and log GEMINI_API_KEY status on server startup
+const hasApiKey = !!process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== "MY_GEMINI_API_KEY" && process.env.GEMINI_API_KEY.trim() !== "";
+console.log(`[Initialization] GEMINI_API_KEY is ${hasApiKey ? "successfully loaded and present" : "MISSING or empty placeholder"}`);
+
+let aiClient: GoogleGenAI | null = null;
+
+// Helper to fully initialize and retrieve the Gemini SDK client
+function getGeminiClient(): GoogleGenAI {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey || apiKey === "MY_GEMINI_API_KEY" || apiKey.trim() === "") {
+    throw new Error("Missing GEMINI_API_KEY environment variable. Please configure your API key under Secrets in AI Studio.");
+  }
+  if (!aiClient) {
+    aiClient = new GoogleGenAI({
+      apiKey: apiKey,
+      httpOptions: {
+        headers: {
+          "User-Agent": "aistudio-build",
+        },
+      },
+    });
+  }
+  return aiClient;
+}
 
 // Server-side endpoint to query Gemini with building codes and self-learned memories
 app.post("/api/query", async (req, res) => {
@@ -108,9 +123,9 @@ Please analyze the question under the context of the database codes AND applied 
       parts: [{ text: currentPrompt }],
     });
 
-    // Call Gemini API using gemini-3.5-flash as the fast, powerful default text model
-    const response = await ai.models.generateContent({
-      model: "gemini-3.5-flash",
+    // Call Gemini API using gemini-2.5-flash as the fast, powerful, and free-tier-eligible default model
+    const response = await getGeminiClient().models.generateContent({
+      model: "gemini-2.5-flash",
       contents: contents,
       config: {
         systemInstruction: systemInstruction,
@@ -123,9 +138,18 @@ Please analyze the question under the context of the database codes AND applied 
     res.json({ answer });
   } catch (error: any) {
     console.error("Gemini API Error in /api/query:", error);
+    
+    // Extract detailed, human-readable error messages
+    let errorDetails = error?.message || String(error);
+    if (error?.status === 429 || errorDetails.toLowerCase().includes("quota") || errorDetails.toLowerCase().includes("rate limit")) {
+      errorDetails = "Gemini API Quota Exceeded. Please try again later, or configure a different billing plan / API key.";
+    } else if (errorDetails.toLowerCase().includes("key") || errorDetails.toLowerCase().includes("api key")) {
+      errorDetails = "Invalid GEMINI_API_KEY. Please verify your API Key value in the Secrets tab of AI Studio.";
+    }
+    
     res.status(500).json({
       error: "Failed to generate AI response.",
-      details: error.message || String(error),
+      details: errorDetails,
     });
   }
 });
@@ -150,9 +174,9 @@ app.post("/api/parse-pdf", async (req, res) => {
 
     console.log(`Starting PDF parsing via Gemini for file: ${fileName || 'unnamed.pdf'}`);
 
-    // Call Gemini to analyze the PDF
-    const response = await ai.models.generateContent({
-      model: "gemini-3.5-flash",
+    // Call Gemini to analyze the PDF using gemini-2.5-flash
+    const response = await getGeminiClient().models.generateContent({
+      model: "gemini-2.5-flash",
       contents: [
         {
           inlineData: {
@@ -235,11 +259,31 @@ app.post("/api/parse-pdf", async (req, res) => {
 
   } catch (error: any) {
     console.error("PDF Parsing error in server:", error);
+    
+    // Extract detailed, human-readable error messages
+    let errorDetails = error?.message || String(error);
+    if (error?.status === 429 || errorDetails.toLowerCase().includes("quota") || errorDetails.toLowerCase().includes("rate limit")) {
+      errorDetails = "Gemini API Quota Exceeded. Please try again later, or configure a different billing plan / API key.";
+    } else if (errorDetails.toLowerCase().includes("key") || errorDetails.toLowerCase().includes("api key")) {
+      errorDetails = "Invalid GEMINI_API_KEY. Please verify your API Key value in the Secrets tab of AI Studio.";
+    }
+    
     res.status(500).json({
       error: "Failed to parse the PDF document.",
-      details: error.message || String(error)
+      details: errorDetails
     });
   }
+});
+
+// Health check and initialization verification endpoint
+app.get("/api/health", (req, res) => {
+  const hasKey = !!process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== "MY_GEMINI_API_KEY" && process.env.GEMINI_API_KEY.trim() !== "";
+  res.json({
+    status: "healthy",
+    initialized: true,
+    gemini_key_configured: hasKey,
+    environment: process.env.NODE_ENV || "development"
+  });
 });
 
 // Integrate Vite middleware in development or serve static files in production

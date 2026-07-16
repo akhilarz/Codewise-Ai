@@ -336,20 +336,20 @@ Please analyze the question under the context of the database codes AND applied 
         parts: userParts,
       });
 
-      let selectedModel = "gemini-3.5-flash";
+      let selectedModel = "gemini-1.5-flash-latest";
       let thinkingConfig: any = undefined;
 
       if (image && image.data) {
-        selectedModel = "gemini-3.1-pro-preview";
+        selectedModel = "gemini-1.5-pro-latest";
       } else if (modelMode === "lite") {
-        selectedModel = "gemini-3.1-flash-lite";
+        selectedModel = "gemini-1.5-flash-8b-latest";
       } else if (modelMode === "pro" || enableThinking) {
-        selectedModel = "gemini-3.1-pro-preview";
+        selectedModel = "gemini-1.5-pro-latest";
         if (enableThinking) {
           thinkingConfig = { thinkingLevel: ThinkingLevel.HIGH };
         }
       } else if (modelMode === "search" || enableSearch) {
-        selectedModel = "gemini-3.5-flash";
+        selectedModel = "gemini-1.5-flash-latest";
       }
 
       const config: any = {

@@ -6,7 +6,7 @@ import {
 import { 
   getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, 
   signOut, sendPasswordResetEmail, updateProfile, updatePassword as updateAuthPassword, 
-  GoogleAuthProvider, GithubAuthProvider, signInWithPopup 
+  GoogleAuthProvider, GithubAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult
 } from "firebase/auth";
 import firebaseConfig from "../../firebase-applet-config.json";
 import { UserProfile, Conversation, Message, Payment, ApiLog, AdminStats, CodeSection, LearnedMemory } from "../types";
@@ -153,8 +153,15 @@ export async function loginWithGoogle(): Promise<UserProfile | null> {
 
     await setDoc(doc(db, USERS_COLL, user.uid), newUserProfile);
     return newUserProfile;
-  } catch (error) {
-    return handleFirestoreError(error, OperationType.WRITE, `${USERS_COLL}/google-login`);
+  } catch (error: any) {
+    if (error.code === 'auth/popup-blocked') {
+      throw new Error('Popup blocked. Please allow popups to sign in.');
+    }
+    if (error.code === 'auth/popup-closed-by-user') {
+      throw new Error('Sign-in popup was closed. Please try again.');
+    }
+    console.error("Error signing in with Google:", error);
+    throw error;
   }
 }
 

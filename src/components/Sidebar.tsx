@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, RefreshCw, Brain, MessageSquare, ShieldAlert, Award, Database, X, Settings, CreditCard, ShieldCheck, LogOut } from 'lucide-react';
+import { BookOpen, RefreshCw, Brain, MessageSquare, ShieldAlert, Award, Database, X, Settings, CreditCard, ShieldCheck, LogOut, Sun, Moon } from 'lucide-react';
 
 interface SidebarProps {
   currentTab: 'chat' | 'browse' | 'memories' | 'dashboard' | 'billing' | 'admin';
@@ -18,6 +18,8 @@ interface SidebarProps {
   isAdmin?: boolean;
   onSignOut?: () => void;
   onRequestLogin?: () => void;
+  theme: 'light' | 'dark';
+  toggleTheme: () => void;
 }
 
 export default function Sidebar({ 
@@ -36,6 +38,8 @@ export default function Sidebar({
   isAdmin = false,
   onSignOut,
   onRequestLogin,
+  theme,
+  toggleTheme,
   users = [
     { email: "analyst.1@civiccode.ai", name: "Saudi Build Analyst", role: "Lead Analyst" },
     { email: "inspector.2@civiccode.ai", name: "NFPA Fire Inspector", role: "Fire Inspector" },
@@ -46,23 +50,22 @@ export default function Sidebar({
   return (
     <aside 
       id="app-sidebar" 
-      className={`fixed inset-y-0 left-0 z-50 bg-[#0B1E36] text-slate-100 flex flex-col transition-all duration-300 lg:static border-r border-[#1E3A5F] ${
+      className={`fixed inset-y-0 left-0 z-50 bg-slate-50 dark:bg-[#0A0A0A] text-slate-700 dark:text-slate-300 flex flex-col transition-all duration-300 ease-in-out lg:static border-r border-slate-200 dark:border-[#1F1F1F] ${
         isOpen 
-          ? 'translate-x-0 w-80 opacity-100' 
-          : '-translate-x-full lg:translate-x-0 lg:w-80 lg:opacity-100 pointer-events-auto overflow-hidden'
+          ? 'translate-x-0 w-64 opacity-100' 
+          : '-translate-x-full lg:translate-x-0 lg:w-64 lg:opacity-100 lg:pointer-events-auto pointer-events-none'
       }`}
     >
       {/* App Branding */}
-      <div className="p-6 border-b border-[#1E3A5F] bg-[#08162B] flex items-center justify-between min-w-[280px]">
+      <div className="p-6 flex items-center justify-between min-w-[280px]">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-[#2B6CB0] border border-[#4299E1]/30 rounded text-white shadow-inner flex items-center justify-center">
+          <div className="p-2 bg-indigo-600 rounded-lg text-white flex items-center justify-center">
             <BookOpen className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="font-display font-bold text-sm leading-tight tracking-tight text-white flex items-center gap-1">
-              CODEWISE <span className="text-[#4299E1] font-mono text-[10px] bg-[#1E3A5F] px-1 py-0.5 rounded">AI</span>
+            <h1 className="font-bold text-sm tracking-tight text-white flex items-center gap-1">
+              CODEWISE <span className="text-indigo-400 font-mono text-[10px]">AI</span>
             </h1>
-            <p className="text-[10px] text-slate-400 font-mono tracking-wider">MEP & FIRE CODES • SECURE SAAS</p>
           </div>
         </div>
         
@@ -70,7 +73,7 @@ export default function Sidebar({
         {onClose && (
           <button 
             onClick={onClose}
-            className="p-1 rounded text-slate-400 hover:text-white hover:bg-[#1E3A5F] transition-colors cursor-pointer lg:hidden"
+            className="p-1 rounded text-slate-500 hover:text-white hover:bg-[#1F1F1F] transition-colors cursor-pointer lg:hidden"
             title="Close Menu"
           >
             <X className="w-5 h-5" />
@@ -79,189 +82,123 @@ export default function Sidebar({
       </div>
 
       {/* Scrollable Container for Navigation & Custom components */}
-      <div className="flex-1 overflow-y-auto px-4 py-6 space-y-6 min-h-0 min-w-[280px] bg-tech-grid-dark">
+      <div className="flex-1 overflow-y-auto px-4 py-6 space-y-6 min-h-0 min-w-[280px]">
         {/* Navigation */}
         <div className="space-y-1.5">
-          <div className="px-3 mb-2">
-            <span className="text-[9px] font-bold text-slate-400 uppercase font-mono tracking-widest">SYSTEM MODULES</span>
-          </div>
-          <nav className="space-y-1">
+          <nav className="space-y-0.5">
             <button
               id="nav-chat-btn"
               onClick={() => setTab('chat')}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded text-xs font-medium transition-all font-mono border ${
+              className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-lg text-sm font-medium transition-all ${
                 currentTab === 'chat'
-                  ? 'bg-[#1E3A5F] text-[#E2E8F0] border-[#3182CE]'
-                  : 'text-slate-300 border-transparent hover:bg-[#132C4F] hover:text-white'
+                  ? 'bg-slate-800 text-white'
+                  : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
               }`}
             >
-              <div className="flex items-center gap-2.5">
-                <MessageSquare className="w-3.5 h-3.5 text-[#4299E1]" />
-                <span>AI ASSISTANT CHAT</span>
-              </div>
-              <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#08162B] text-emerald-400 font-mono border border-emerald-950">
-                LIVE
-              </span>
+              <MessageSquare className="w-4 h-4" />
+              <span>Chat</span>
             </button>
 
             <button
               id="nav-browse-btn"
               onClick={() => setTab('browse')}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded text-xs font-medium transition-all font-mono border ${
+              className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-lg text-sm font-medium transition-all ${
                 currentTab === 'browse'
-                  ? 'bg-[#1E3A5F] text-[#E2E8F0] border-[#3182CE]'
-                  : 'text-slate-300 border-transparent hover:bg-[#132C4F] hover:text-white'
+                  ? 'bg-slate-800 text-white'
+                  : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
               }`}
             >
-              <div className="flex items-center gap-2.5">
-                <Database className="w-3.5 h-3.5 text-[#4299E1]" />
-                <span>STANDARDS DATABASE</span>
-              </div>
-              <span className="text-[10px] px-2 py-0.5 rounded bg-[#08162B] text-slate-300 font-mono border border-slate-800">
-                {totalCodesCount}
-              </span>
+              <Database className="w-4 h-4" />
+              <span>Standards</span>
             </button>
 
             <button
               id="nav-memories-btn"
               onClick={() => setTab('memories')}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded text-xs font-medium transition-all font-mono border ${
+              className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-lg text-sm font-medium transition-all ${
                 currentTab === 'memories'
-                  ? 'bg-[#1E3A5F] text-[#E2E8F0] border-[#3182CE]'
-                  : 'text-slate-300 border-transparent hover:bg-[#132C4F] hover:text-white'
+                  ? 'bg-slate-800 text-white'
+                  : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
               }`}
             >
-              <div className="flex items-center gap-2.5">
-                <Brain className="w-3.5 h-3.5 text-emerald-400" />
-                <span>SELF-LEARNING BANK</span>
-              </div>
-              <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-950/40 text-emerald-300 font-mono border border-emerald-800/30">
-                {learnedCount}
-              </span>
+              <Brain className="w-4 h-4" />
+              <span>Learning</span>
             </button>
           </nav>
         </div>
 
         {/* SaaS Core Navigation */}
-        <div className="space-y-1.5">
-          <div className="px-3 mb-2">
-            <span className="text-[9px] font-bold text-slate-400 uppercase font-mono tracking-widest">SaaS WORKSPACE</span>
-          </div>
-          <nav className="space-y-1">
+        <div className="space-y-1.5 border-t border-slate-800 pt-4">
+          <nav className="space-y-0.5">
             <button
               id="nav-dashboard-btn"
               onClick={() => setTab('dashboard')}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded text-xs font-medium transition-all font-mono border ${
+              className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-lg text-sm font-medium transition-all ${
                 currentTab === 'dashboard'
-                  ? 'bg-[#1E3A5F] text-[#E2E8F0] border-[#3182CE]'
-                  : 'text-slate-300 border-transparent hover:bg-[#132C4F] hover:text-white'
+                  ? 'bg-slate-800 text-white'
+                  : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
               }`}
             >
-              <div className="flex items-center gap-2.5">
-                <Settings className="w-3.5 h-3.5 text-blue-400" />
-                <span>USER DASHBOARD</span>
-              </div>
+              <Settings className="w-4 h-4" />
+              <span>Dashboard</span>
             </button>
 
             <button
               id="nav-billing-btn"
               onClick={() => setTab('billing')}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded text-xs font-medium transition-all font-mono border ${
+              className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-lg text-sm font-medium transition-all ${
                 currentTab === 'billing'
-                  ? 'bg-[#1E3A5F] text-[#E2E8F0] border-[#3182CE]'
-                  : 'text-slate-300 border-transparent hover:bg-[#132C4F] hover:text-white'
+                  ? 'bg-slate-800 text-white'
+                  : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
               }`}
             >
-              <div className="flex items-center gap-2.5">
-                <CreditCard className="w-3.5 h-3.5 text-indigo-400" />
-                <span>BILLING & PREMIUM</span>
-              </div>
-              <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#112240] text-blue-400 font-mono border border-blue-900/40">
-                {userPlan?.toUpperCase() || 'FREE'}
-              </span>
+              <CreditCard className="w-4 h-4" />
+              <span>Billing</span>
             </button>
-
-            {isAdmin && (
-              <button
-                id="nav-admin-btn"
-                onClick={() => setTab('admin')}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded text-xs font-medium transition-all font-mono border ${
-                  currentTab === 'admin'
-                    ? 'bg-[#1E3A5F] text-[#E2E8F0] border-[#3182CE]'
-                    : 'text-slate-300 border-transparent hover:bg-[#132C4F] hover:text-white'
-                }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>ADMIN OPERATIONS</span>
-                </div>
-              </button>
-            )}
           </nav>
         </div>
 
-        {/* Contributor Profile Switcher (Fallback Mode) */}
-        {!userEmail && (
-          <div className="p-4 rounded border border-[#1E3A5F] bg-[#08162B]/80 space-y-3 font-mono">
-            <div>
-              <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block mb-1.5">
-                LOCAL PRESET SWITCHER
-              </label>
-              <select
-                value={currentUser}
-                onChange={(e) => setCurrentUser(e.target.value)}
-                className="w-full bg-[#112240] border border-[#1E3A5F] hover:border-[#3182CE] rounded p-2 text-xs text-white focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
-              >
-                {users.map((u) => (
-                  <option key={u.email} value={u.email}>
-                    {u.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        )}
-
         {/* Sync Controls */}
-        <div className="p-4 bg-[#112240] border-b border-[#1E3A5F]">
+        <div className="pt-4 border-t border-slate-800">
           <button
             onClick={onManualSync}
             disabled={isSyncing}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded text-xs font-bold text-blue-100 bg-[#2B6CB0] hover:bg-[#3182CE] transition-colors disabled:opacity-50 cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 transition-all disabled:opacity-50 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-            <span>{isSyncing ? 'SYNCING CLOUD...' : 'FORCE CLOUD SYNC'}</span>
+            <span>{isSyncing ? 'Syncing...' : 'Sync Data'}</span>
           </button>
-          <p className="text-center text-[9px] text-slate-500 mt-2 font-mono">
-            Requires active Network state.
-          </p>
         </div>
       </div>
 
       {/* Footnote & Sign Out */}
-      <div className="p-4 border-t border-[#1E3A5F] space-y-3 font-mono bg-[#08162B] flex-shrink-0">
+      <div className="p-4 border-t border-[#1F1F1F] space-y-3 bg-[#0A0A0A]">
+        <button
+          onClick={toggleTheme}
+          className="w-full flex items-center gap-3 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-[#1F1F1F] transition-all cursor-pointer"
+        >
+          {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
+        </button>
         {userEmail ? (
           onSignOut && (
             <button
               onClick={onSignOut}
-              className="w-full flex items-center justify-center gap-2 px-3.5 py-2 rounded text-xs font-bold text-rose-300 bg-rose-950/20 hover:bg-rose-950/40 border border-rose-900/40 hover:text-rose-200 transition-all cursor-pointer"
+              className="w-full flex items-center gap-3 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-[#1F1F1F] transition-all cursor-pointer"
             >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>SIGN OUT SECURELY</span>
+              <LogOut className="w-4 h-4" />
+              <span>Sign Out</span>
             </button>
           )
         ) : (
           <button
             onClick={onRequestLogin}
-            className="w-full flex items-center justify-center gap-2 px-3.5 py-2 rounded text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 border border-blue-500 transition-all cursor-pointer"
+            className="w-full flex items-center gap-3 px-3.5 py-2 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 transition-all cursor-pointer"
           >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>LOGIN / SIGN UP</span>
+            <ShieldCheck className="w-4 h-4" />
+            <span>Login</span>
           </button>
         )}
-        <div className="text-center text-[9px] text-slate-500">
-          CODEWISE SAAS • v1.2-STABLE
-        </div>
       </div>
     </aside>
   );

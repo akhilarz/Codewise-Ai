@@ -7,9 +7,10 @@ import {
 
 interface LandingPageProps {
   onGetStarted: (mode: 'login' | 'signup') => void;
+  onContinueAsGuest: () => void;
 }
 
-export default function LandingPage({ onGetStarted }: LandingPageProps) {
+export default function LandingPage({ onGetStarted, onContinueAsGuest }: LandingPageProps) {
   const [isYearly, setIsYearly] = useState(false);
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
 
@@ -138,86 +139,68 @@ export default function LandingPage({ onGetStarted }: LandingPageProps) {
   ];
 
   return (
-    <div id="landing-page-root" className="min-h-screen bg-[#071324] text-slate-100 flex flex-col relative overflow-hidden font-mono">
+    <div id="landing-page-root" className="min-h-screen bg-[#0A0A0A] text-slate-300 flex flex-col relative overflow-hidden font-sans">
       {/* Background decoration */}
-      <div className="absolute inset-0 bg-tech-grid-dark opacity-10 pointer-events-none" />
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
 
       {/* 1. SaaS Header */}
-      <header className="sticky top-0 bg-[#071324]/90 backdrop-blur-md border-b border-[#1E3A5F] z-50 px-6 py-4 flex items-center justify-between">
+      <header className="sticky top-0 bg-[#0A0A0A]/80 backdrop-blur-md border-b border-[#1F1F1F] z-50 px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-[#2B6CB0] border border-[#4299E1]/30 rounded text-white flex items-center justify-center">
+          <div className="p-2 bg-indigo-600 rounded-lg text-white flex items-center justify-center">
             <BookOpen className="w-5 h-5" />
           </div>
-          <div>
-            <h1 className="font-display font-bold text-sm tracking-tight text-white leading-tight">
-              CODEWISE <span className="text-[#4299E1] font-mono text-[10px] bg-[#1E3A5F] px-1 py-0.5 rounded">AI</span>
-            </h1>
-            <p className="text-[10px] text-slate-400 font-mono tracking-wider">MEP & FIRE CODES • SECURE SAAS</p>
-          </div>
+          <h1 className="font-bold text-sm tracking-tight text-white flex items-center gap-1">
+            CODEWISE <span className="text-indigo-400 font-mono text-[10px]">AI</span>
+          </h1>
         </div>
 
-        <nav className="hidden md:flex items-center gap-8 text-xs font-semibold tracking-wider">
-          <a href="#features-section" className="text-slate-300 hover:text-white transition-colors">FEATURES</a>
-          <a href="#pricing-section" className="text-slate-300 hover:text-white transition-colors">PRICING</a>
-          <a href="#testimonial-section" className="text-slate-300 hover:text-white transition-colors">TESTIMONIALS</a>
-          <a href="#faq-section" className="text-slate-300 hover:text-white transition-colors">FAQ</a>
+        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-400">
+          <a href="#features-section" className="hover:text-white transition-colors">Features</a>
+          <a href="#pricing-section" className="hover:text-white transition-colors">Pricing</a>
         </nav>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <button 
             onClick={() => onGetStarted('login')}
-            className="text-xs font-bold text-[#4299E1] hover:text-white transition-colors cursor-pointer"
+            className="text-sm font-medium text-slate-400 hover:text-white transition-colors cursor-pointer"
           >
-            SIGN IN
+            Log in
           </button>
           <button 
             onClick={() => onGetStarted('signup')}
-            className="bg-[#2B6CB0] hover:bg-[#3182CE] text-white px-4 py-2 rounded text-xs font-bold transition-all shadow-md shadow-blue-500/10 cursor-pointer"
+            className="bg-white hover:bg-slate-200 text-black px-4 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer"
           >
-            GET STARTED FREE
+            Get Started
           </button>
         </div>
       </header>
 
       {/* 2. Majestic Hero Section */}
       <section className="relative px-6 py-20 md:py-28 text-center max-w-4xl mx-auto z-10">
-        <div className="inline-flex items-center gap-2 bg-[#1E3A5F]/40 border border-[#3182CE]/30 rounded-full px-4 py-1.5 text-[10px] font-bold text-blue-400 mb-6 tracking-wide animate-pulse">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>PRODUCTION READY SECURE SAAS PLATFORM FOR ENGINEERING COMPLIANCE</span>
-        </div>
-
-        <h2 className="text-3xl md:text-5xl font-extrabold font-display text-white leading-tight tracking-tight">
-          Modern AI Assistant for <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-[#3182CE] to-emerald-400">Saudi Building Codes</span> and Standards Auditing
+        <h2 className="text-4xl md:text-6xl font-extrabold text-white leading-tight tracking-tight mb-6">
+          Master Standards with <span className="text-indigo-400">Adaptive AI</span>
         </h2>
 
-        <p className="text-xs md:text-sm text-slate-400 mt-6 leading-relaxed max-w-2xl mx-auto">
-          Ingest layout specs, upload PDF blueprints, check structural clearances under the 
-          **Saudi Building Code (SBC)**, fire protections (NFPA 101), plumbing (IPC), and 
-          instantly teach the assistant regional zoning rule overrides.
+        <p className="text-lg text-slate-400 mt-6 leading-relaxed max-w-2xl mx-auto">
+          The intelligent assistant that streamlines your compliance workflow. Audits blueprints and specs against building codes in seconds, not days.
         </p>
 
         <div className="mt-10 flex flex-col sm:flex-row justify-center items-center gap-4">
           <button 
             onClick={() => onGetStarted('signup')}
-            className="w-full sm:w-auto bg-gradient-to-r from-blue-600 to-[#2B6CB0] hover:from-blue-500 hover:to-blue-600 text-white font-bold px-8 py-3.5 rounded-lg text-xs tracking-wider transition-all shadow-xl hover:shadow-blue-500/10 flex items-center justify-center gap-2 cursor-pointer group"
+            className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-8 py-3 rounded-lg text-sm transition-all shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2 cursor-pointer group"
           >
-            <span>PROVISION AN AUDITOR WORKSPACE</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            <span>Start Free Adaptive Session</span>
+            <ArrowRight className="w-4 h-4" />
           </button>
           
-          <a 
-            href="#features-section"
-            className="w-full sm:w-auto border border-[#1E3A5F] hover:bg-[#112240] text-slate-300 font-bold px-8 py-3.5 rounded-lg text-xs tracking-wider transition-all cursor-pointer"
+          <button 
+            onClick={onContinueAsGuest}
+            className="w-full sm:w-auto bg-transparent border border-[#1F1F1F] text-slate-300 hover:text-white hover:border-[#333] font-semibold px-8 py-3 rounded-lg text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
-            EXPLORE THE CORE FEATURES
-          </a>
-        </div>
-
-        <div className="mt-6 flex justify-center items-center gap-6 text-slate-500 text-[10px] tracking-widest font-mono uppercase">
-          <span className="flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5 text-emerald-500" /> SECURE SANDBOXED ENV</span>
-          <span className="flex items-center gap-1.5"><Zap className="w-3.5 h-3.5 text-emerald-500" /> LOW-LATENCY AUDITS</span>
+            <span>Watch Demo</span>
+          </button>
         </div>
       </section>
 

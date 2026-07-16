@@ -58,8 +58,17 @@ export default function App() {
   const [authSession, setAuthSession] = useState<any>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
+  const [isGuest, setIsGuest] = useState(!!localStorage.getItem('is_guest'));
   const [authViewMode, setAuthViewMode] = useState<'landing' | 'auth' | 'app'>('app');
   const [authPanelInitialMode, setAuthPanelInitialMode] = useState<'login' | 'signup'>('login');
+  const [theme, setTheme] = useState<'light' | 'dark'>((localStorage.getItem('theme') as 'light' | 'dark') || 'dark');
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => setTheme(prev => prev === 'dark' ? 'light' : 'dark');
 
   // Multi-user dynamic configuration (for legacy or fallback modes)
   const [currentUser, setCurrentUser] = useState('analyst.1@civiccode.ai');
@@ -691,7 +700,7 @@ export default function App() {
   }
 
   // Not Logged In states
-  if (!authSession) {
+  if (!authSession && !isGuest) {
     if (authViewMode === 'landing') {
       return (
         <LandingPage 
@@ -699,6 +708,10 @@ export default function App() {
             setAuthPanelInitialMode(mode);
             setAuthViewMode('auth');
           }} 
+          onContinueAsGuest={() => {
+            setIsGuest(true);
+            localStorage.setItem('is_guest', 'true');
+          }}
         />
       );
     }
@@ -718,7 +731,7 @@ export default function App() {
 
   // Logged In workspace layout
   return (
-    <div className="fixed inset-0 flex overflow-hidden font-sans bg-slate-100">
+    <div className="fixed inset-0 flex overflow-hidden font-sans bg-[#0A0A0A] text-[#E2E8F0]">
       {/* Mobile Sidebar backdrop */}
       {sidebarOpen && (
         <div 
@@ -729,6 +742,8 @@ export default function App() {
 
       {/* 1. Sidebar Panel */}
       <Sidebar 
+        theme={theme}
+        toggleTheme={toggleTheme}
         currentTab={activeTab} 
         setTab={(tab) => {
           setActiveTab(tab);

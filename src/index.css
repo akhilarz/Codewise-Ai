@@ -1,119 +1,76 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Custom subtle scrollbars for lists */
+body {
+  @apply bg-white text-slate-900 dark:bg-[#0A0A0A] dark:text-slate-100;
+  font-family: var(--font-sans);
+}
+
+/* Custom scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: transparent;
+  @apply bg-white dark:bg-[#0A0A0A];
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.3);
-  border-radius: 3px;
+  @apply bg-gray-300 dark:bg-[#334155];
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.5);
+  @apply bg-gray-400 dark:bg-[#475569];
 }
 
-/* Engineering blueprints and grids */
-.bg-tech-grid {
-  background-size: 24px 24px;
-  background-image: linear-gradient(to right, rgba(99, 102, 241, 0.04) 1px, transparent 1px),
-                    linear-gradient(to bottom, rgba(99, 102, 241, 0.04) 1px, transparent 1px);
+/* Clean markdown styling */
+.markdown-body {
+  @apply text-gray-900 dark:text-[#E2E8F0];
 }
-
-.bg-tech-grid-dark {
-  background-size: 24px 24px;
-  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-                    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-}
-
-/* Custom markdown rendering helper styles */
-.markdown-body h1 {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.5rem;
+.markdown-body h1, .markdown-body h2, .markdown-body h3 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  @apply text-gray-950 dark:text-[#F8FAFC];
   margin-top: 1.5rem;
   margin-bottom: 0.75rem;
-  color: #111827;
 }
 
-.markdown-body h2 {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.25rem;
-  margin-top: 1.25rem;
-  margin-bottom: 0.5rem;
-  color: #1f2937;
-}
-
-.markdown-body h3 {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.1rem;
-  margin-top: 1rem;
-  margin-bottom: 0.25rem;
-  color: #374151;
-}
+.markdown-body h1 { font-size: 1.5rem; }
+.markdown-body h2 { font-size: 1.25rem; }
+.markdown-body h3 { font-size: 1.125rem; }
 
 .markdown-body p {
-  margin-bottom: 0.75rem;
-  line-height: 1.6;
-  color: #4b5563;
-}
-
-.markdown-body ul, .markdown-body ol {
-  margin-left: 1.5rem;
   margin-bottom: 1rem;
-  list-style-type: disc;
-}
-
-.markdown-body ol {
-  list-style-type: decimal;
-}
-
-.markdown-body li {
-  margin-bottom: 0.375rem;
-  color: #4b5563;
+  line-height: 1.7;
+  @apply text-gray-700 dark:text-[#CBD5E1];
 }
 
 .markdown-body code {
   font-family: var(--font-mono);
   font-size: 0.875rem;
-  background-color: #f3f4f6;
-  padding: 0.125rem 0.25rem;
+  @apply bg-gray-200 dark:bg-[#1E293B];
+  padding: 0.2rem 0.4rem;
   border-radius: 0.25rem;
-  color: #ef4444;
+  @apply text-gray-950 dark:text-[#F1F5F9];
 }
 
 .markdown-body pre {
-  background-color: #f9fafb;
+  @apply bg-gray-100 dark:bg-[#0F172A];
   padding: 1rem;
   border-radius: 0.5rem;
   overflow-x: auto;
-  border: 1px solid #e5e7eb;
+  @apply border border-gray-200 dark:border-[#334155];
   margin-bottom: 1rem;
-}
-
-.markdown-body pre code {
-  background-color: transparent;
-  padding: 0;
-  border-radius: 0;
-  color: #1f2937;
 }
 
 .markdown-body blockquote {
-  border-left: 4px solid #3b82f6;
-  background-color: #eff6ff;
-  padding: 0.75rem 1rem;
+  @apply border-l-gray-300 dark:border-l-[#334155];
+  @apply text-gray-600 dark:text-[#94A3B8];
+  padding-left: 1rem;
   margin-bottom: 1rem;
-  border-radius: 0 0.5rem 0.5rem 0;
+  font-style: italic;
 }

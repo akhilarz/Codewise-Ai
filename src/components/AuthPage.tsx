@@ -76,7 +76,7 @@ export default function AuthPage({ onAuthSuccess, initialMode = 'login' }: AuthP
       }
     } catch (err: any) {
       console.error(`${provider} Login failed:`, err);
-      setError(`Failed to sign in with ${provider === 'google' ? 'Google' : 'GitHub'}. Please try again.`);
+      setError(err.message || `Failed to sign in with ${provider === 'google' ? 'Google' : 'GitHub'}. Please try again.`);
     } finally {
       setIsLoading(false);
     }

@@ -1,12 +1,12 @@
 {
-  "projectId": "gen-lang-client-0171949086",
-  "appId": "1:554289972247:web:fe258c70b66d1338c20852",
-  "apiKey": "AIzaSyCelPnA_fCKVtrl6ay964lzlvrvjOuW0wQ",
-  "authDomain": "gen-lang-client-0171949086.firebaseapp.com",
+  "projectId": "codewise-ai-27ca5",
+  "appId": "1:306285160631:web:39c0a75c9462401af48532",
+  "apiKey": "AIzaSyC2l-yvDutuYoIC6SuoQD8dyeuygXG8Lbg",
+  "authDomain": "codewise-ai-27ca5.firebaseapp.com",
   "firestoreDatabaseId": "ai-studio-codewiseai-c8e4770a-a9b9-4952-ab1a-9385a3a6ab55",
-  "storageBucket": "gen-lang-client-0171949086.firebasestorage.app",
-  "messagingSenderId": "554289972247",
+  "storageBucket": "codewise-ai-27ca5.firebasestorage.app",
+  "messagingSenderId": "306285160631",
   "measurementId": "",
-  "oAuthClientId": "554289972247-cg4rfjjoah7va5on1d5tv5jr3ua801sa.apps.googleusercontent.com",
+  "oAuthClientId": "306285160631-bop30npbbfgb7fi4m01ug4cku9gue2sp.apps.googleusercontent.com",
   "recaptchaSiteKey": ""
 }

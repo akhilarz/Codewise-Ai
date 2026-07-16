@@ -5,12 +5,22 @@
 
 import React, { useState, useEffect } from 'react';
 import { PRELOADED_STANDARDS } from './data/preloadedCodes';
-import { CodeStandard, CodeSection, LearnedMemory, ChatMessage } from './types';
+import { CodeStandard, CodeSection, LearnedMemory, ChatMessage, UserProfile } from './types';
 import Sidebar from './components/Sidebar';
 import AIAssistant from './components/AIAssistant';
 import BrowseCodes from './components/BrowseCodes';
 import MemoryBank from './components/MemoryBank';
+import LandingPage from './components/LandingPage';
+import AuthPage from './components/AuthPage';
+import SaaSDashboard from './components/SaaSDashboard';
+import BillingPage from './components/BillingPage';
+import AdminDashboard from './components/AdminDashboard';
+import { onAuthStateChanged } from 'firebase/auth';
 import { 
+  auth,
+  logoutUser,
+  fetchUserProfile,
+  incrementUserUsage,
   fetchCustomSections, 
   saveCustomSection, 
   fetchSharedMemories, 
@@ -19,6 +29,7 @@ import {
   deleteSharedMemory, 
   incrementMemoryUse 
 } from './lib/firebase';
+import { RefreshCw } from 'lucide-react';
 
 const CONTRIBUTORS = [
   { email: "analyst.1@civiccode.ai", name: "Saudi Build Analyst" },
@@ -28,7 +39,7 @@ const CONTRIBUTORS = [
 ];
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'chat' | 'browse' | 'memories'>('chat');
+  const [activeTab, setActiveTab] = useState<'chat' | 'browse' | 'memories' | 'dashboard' | 'billing' | 'admin'>('chat');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   
   // Database State (preloaded + custom)
@@ -43,12 +54,33 @@ export default function App() {
   // Network Request Indicator
   const [isQuerying, setIsQuerying] = useState(false);
 
-  // Multi-user dynamic configuration
+  // SaaS User Profile and Auth state
+  const [authSession, setAuthSession] = useState<any>(null);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
+  const [authViewMode, setAuthViewMode] = useState<'landing' | 'auth' | 'app'>('app');
+  const [authPanelInitialMode, setAuthPanelInitialMode] = useState<'login' | 'signup'>('login');
+
+  // Multi-user dynamic configuration (for legacy or fallback modes)
   const [currentUser, setCurrentUser] = useState('analyst.1@civiccode.ai');
   const [isSyncing, setIsSyncing] = useState(false);
 
   const getContributorName = (email: string) => {
     return CONTRIBUTORS.find(c => c.email === email)?.name || email;
+  };
+
+  // Fetch / Refresh active SaaS user profile
+  const refreshUserProfile = async (uid?: string) => {
+    const activeUid = uid || authSession?.uid || auth.currentUser?.uid;
+    if (!activeUid) return;
+    try {
+      const profile = await fetchUserProfile(activeUid);
+      if (profile) {
+        setUserProfile(profile);
+      }
+    } catch (err) {
+      console.error('Failed to load user profile details:', err);
+    }
   };
 
   // Cloud Synchronization logic
@@ -94,6 +126,56 @@ export default function App() {
       setIsSyncing(false);
     }
   };
+
+  // Handle Stripe Checkout Redirect
+  useEffect(() => {
+    if (window.location.pathname === '/checkout-success') {
+      const urlParams = new URLSearchParams(window.location.search);
+      const plan = urlParams.get('plan');
+      const period = urlParams.get('period');
+      const userId = urlParams.get('userId');
+      
+      if (plan && period && userId && authSession?.uid === userId) {
+        setIsAuthLoading(true);
+        fetch('/api/stripe/simulate-success', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, plan, period, userEmail: authSession.email })
+        })
+        .then(() => fetchUserProfile(userId))
+        .then(profile => {
+          if (profile) setUserProfile(profile);
+          window.history.replaceState({}, '', '/');
+          setActiveTab('billing');
+        })
+        .catch(console.error)
+        .finally(() => setIsAuthLoading(false));
+      } else if (authSession) {
+         window.history.replaceState({}, '', '/');
+      }
+    }
+  }, [authSession]);
+
+  // Listen to secure Firebase Auth sessions
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      setIsAuthLoading(true);
+      if (user) {
+        setAuthSession(user);
+        // Load customized profile settings
+        const profile = await fetchUserProfile(user.uid);
+        if (profile) {
+          setUserProfile(profile);
+        }
+      } else {
+        setAuthSession(null);
+        setUserProfile(null);
+      }
+      setIsAuthLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   // 1. Initial Load from LocalStorage and Cloud, plus 12s automatic polling
   useEffect(() => {
@@ -174,11 +256,14 @@ export default function App() {
     standardDetails: { name: string; fullName: string; description: string; category: any }
   ) => {
     const sectionId = `custom-sec-${Date.now()}`;
+    const authorName = userProfile?.name || getContributorName(currentUser);
+    const authorEmail = userProfile?.email || currentUser;
+
     const formattedSection: CodeSection = {
       ...newSection,
       id: sectionId,
-      author: getContributorName(currentUser),
-      authorEmail: currentUser
+      author: authorName,
+      authorEmail: authorEmail
     };
 
     const updatedStandards = standards.map(std => {
@@ -219,8 +304,8 @@ export default function App() {
       keywords: newSection.keywords,
       category: newSection.category,
       createdAt: new Date().toISOString(),
-      author: getContributorName(currentUser),
-      authorEmail: currentUser
+      author: authorName,
+      authorEmail: authorEmail
     });
   };
 
@@ -255,13 +340,16 @@ export default function App() {
 
   // 5. Add Manual Learned Memory
   const handleAddManualMemory = async (newMem: Omit<LearnedMemory, 'id' | 'createdAt' | 'useCount'>) => {
+    const authorName = userProfile?.name || getContributorName(currentUser);
+    const authorEmail = userProfile?.email || currentUser;
+
     const freshMem: LearnedMemory = {
       ...newMem,
       id: `manual-mem-${Date.now()}`,
       createdAt: new Date().toISOString(),
       useCount: 0,
-      author: getContributorName(currentUser),
-      authorEmail: currentUser
+      author: authorName,
+      authorEmail: authorEmail
     };
     const updated = [freshMem, ...memories];
     setMemories(updated);
@@ -296,6 +384,9 @@ export default function App() {
 
   // 7. Teach AI a Lesson via feedback loop (Self-Learning)
   const handleTeachAI = async (messageId: string, topic: string, correction: string) => {
+    const authorName = userProfile?.name || getContributorName(currentUser);
+    const authorEmail = userProfile?.email || currentUser;
+
     // Locate original question
     const aiMsgIdx = chatHistory.findIndex(m => m.id === messageId);
     let originalQuestion = "";
@@ -312,8 +403,8 @@ export default function App() {
       createdAt: new Date().toISOString(),
       enabled: true,
       useCount: 0,
-      author: getContributorName(currentUser),
-      authorEmail: currentUser
+      author: authorName,
+      authorEmail: authorEmail
     };
 
     const updatedMemories = [newMemory, ...memories];
@@ -432,6 +523,17 @@ export default function App() {
       image?: { data: string; mimeType: string } 
     }
   ) => {
+    // 10-chat guest limit before forcing login
+    if (!authSession) {
+      const guestChats = parseInt(localStorage.getItem('guest_chat_count') || '0', 10);
+      if (guestChats >= 10) {
+        setAuthPanelInitialMode('signup');
+        setAuthViewMode('auth');
+        return;
+      }
+      localStorage.setItem('guest_chat_count', (guestChats + 1).toString());
+    }
+
     setIsQuerying(true);
 
     const userMsg: ChatMessage = {
@@ -460,6 +562,7 @@ export default function App() {
         enableSearch: options?.enableSearch || false,
         assistantRole: options?.assistantRole || 'auditor',
         image: options?.image || null,
+        uid: userProfile?.uid || null, // SaaS tracking parameter
         // Send up to last 6 messages of history for contextual conversation
         history: freshHistory.slice(-6).map(m => ({
           role: m.role,
@@ -496,6 +599,10 @@ export default function App() {
             setChatHistory(finalHistory);
             localStorage.setItem('civiccode_chat_history', JSON.stringify(finalHistory));
             return;
+          } else if (errData && errData.error === 'LimitExceeded') {
+            setActiveTab('billing');
+            alert(errData.message || 'Limit exceeded. Please upgrade to continue.');
+            return;
           } else if (errData && errData.error) {
             errDetails = errData.error;
           }
@@ -507,6 +614,12 @@ export default function App() {
 
       const data = await response.json();
       
+      // Post-Submit: Increment SaaS usage limits
+      if (userProfile?.uid) {
+        await incrementUserUsage(userProfile.uid);
+        refreshUserProfile(userProfile.uid);
+      }
+
       // Increment memory count for any matched memories to record that the system learned from them!
       if (matchedMemories.length > 0) {
         const updatedMemories = memories.map(mem => {
@@ -565,8 +678,47 @@ export default function App() {
   // Extract totals for sidebar statistics
   const totalCodesCount = standards.reduce((acc, curr) => acc + curr.sections.length, 0);
 
+  // --- SaaS Render Routing Layers ---
+
+  // Loader state
+  if (isAuthLoading) {
+    return (
+      <div id="saas-preloader" className="min-h-screen bg-[#071324] text-slate-100 flex flex-col justify-center items-center font-mono">
+        <RefreshCw className="w-8 h-8 text-[#3182CE] animate-spin mb-4" />
+        <span className="text-xs text-slate-400">CONNECTING TO SECURE AUDIT WORKSPACE...</span>
+      </div>
+    );
+  }
+
+  // Not Logged In states
+  if (!authSession) {
+    if (authViewMode === 'landing') {
+      return (
+        <LandingPage 
+          onGetStarted={(mode) => {
+            setAuthPanelInitialMode(mode);
+            setAuthViewMode('auth');
+          }} 
+        />
+      );
+    }
+
+    if (authViewMode === 'auth') {
+      return (
+        <AuthPage 
+          initialMode={authPanelInitialMode} 
+          onAuthSuccess={() => {
+            // Handled dynamically by onAuthStateChanged, but clean local router views
+            setAuthViewMode('app');
+          }} 
+        />
+      );
+    }
+  }
+
+  // Logged In workspace layout
   return (
-    <div className="flex w-screen h-screen overflow-hidden font-sans bg-slate-100 relative">
+    <div className="fixed inset-0 flex overflow-hidden font-sans bg-slate-100">
       {/* Mobile Sidebar backdrop */}
       {sidebarOpen && (
         <div 
@@ -591,10 +743,20 @@ export default function App() {
         users={CONTRIBUTORS}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
+        userEmail={userProfile?.email || authSession?.email}
+        userPlan={userProfile?.plan}
+        isAdmin={userProfile?.role === 'admin' || userProfile?.email === 'akhil98955@gmail.com'}
+        onSignOut={async () => {
+          await logoutUser();
+        }}
+        onRequestLogin={() => {
+          setAuthPanelInitialMode('login');
+          setAuthViewMode('auth');
+        }}
       />
 
       {/* 2. Main Tab View */}
-      <main className="flex-1 flex flex-col overflow-hidden w-full">
+      <main className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden w-full relative">
         {activeTab === 'chat' && (
           <AIAssistant 
             chatHistory={chatHistory} 
@@ -624,6 +786,27 @@ export default function App() {
             onDeleteMemory={handleDeleteMemory}
             onAddMemory={handleAddManualMemory}
             onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+          />
+        )}
+
+        {activeTab === 'dashboard' && (
+          <SaaSDashboard 
+            userProfile={userProfile}
+            onRefreshProfile={() => refreshUserProfile()}
+            onNavigateToTab={(tab) => setActiveTab(tab)}
+          />
+        )}
+
+        {activeTab === 'billing' && (
+          <BillingPage 
+            userProfile={userProfile}
+            onRefreshProfile={() => refreshUserProfile()}
+          />
+        )}
+
+        {activeTab === 'admin' && (
+          <AdminDashboard 
+            userProfile={userProfile}
           />
         )}
       </main>

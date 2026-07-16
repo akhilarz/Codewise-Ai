@@ -1,9 +1,9 @@
 import React from 'react';
-import { BookOpen, Brain, MessageSquare, ShieldAlert, Award, Database, X } from 'lucide-react';
+import { BookOpen, RefreshCw, Brain, MessageSquare, ShieldAlert, Award, Database, X, Settings, CreditCard, ShieldCheck, LogOut } from 'lucide-react';
 
 interface SidebarProps {
-  currentTab: 'chat' | 'browse' | 'memories';
-  setTab: (tab: 'chat' | 'browse' | 'memories') => void;
+  currentTab: 'chat' | 'browse' | 'memories' | 'dashboard' | 'billing' | 'admin';
+  setTab: (tab: 'chat' | 'browse' | 'memories' | 'dashboard' | 'billing' | 'admin') => void;
   learnedCount: number;
   totalCodesCount: number;
   currentUser: string;
@@ -13,6 +13,11 @@ interface SidebarProps {
   users?: { email: string; name: string; role?: string }[];
   isOpen?: boolean;
   onClose?: () => void;
+  userEmail?: string;
+  userPlan?: string;
+  isAdmin?: boolean;
+  onSignOut?: () => void;
+  onRequestLogin?: () => void;
 }
 
 export default function Sidebar({ 
@@ -26,6 +31,11 @@ export default function Sidebar({
   onManualSync,
   isOpen = false,
   onClose,
+  userEmail,
+  userPlan = 'Free',
+  isAdmin = false,
+  onSignOut,
+  onRequestLogin,
   users = [
     { email: "analyst.1@civiccode.ai", name: "Saudi Build Analyst", role: "Lead Analyst" },
     { email: "inspector.2@civiccode.ai", name: "NFPA Fire Inspector", role: "Fire Inspector" },
@@ -52,7 +62,7 @@ export default function Sidebar({
             <h1 className="font-display font-bold text-sm leading-tight tracking-tight text-white flex items-center gap-1">
               CODEWISE <span className="text-[#4299E1] font-mono text-[10px] bg-[#1E3A5F] px-1 py-0.5 rounded">AI</span>
             </h1>
-            <p className="text-[10px] text-slate-400 font-mono tracking-wider">MEP & FIRE CODES • SECURE</p>
+            <p className="text-[10px] text-slate-400 font-mono tracking-wider">MEP & FIRE CODES • SECURE SAAS</p>
           </div>
         </div>
         
@@ -132,72 +142,126 @@ export default function Sidebar({
           </nav>
         </div>
 
-        {/* Contributor Profile Switcher */}
-        <div className="p-4 rounded border border-[#1E3A5F] bg-[#08162B]/80 space-y-3 font-mono">
-          <div>
-            <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block mb-1.5">
-              ACTIVE CONTRIBUTOR PROFILE
-            </label>
-            <select
-              value={currentUser}
-              onChange={(e) => setCurrentUser(e.target.value)}
-              className="w-full bg-[#112240] border border-[#1E3A5F] hover:border-[#3182CE] rounded p-2 text-xs text-white focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+        {/* SaaS Core Navigation */}
+        <div className="space-y-1.5">
+          <div className="px-3 mb-2">
+            <span className="text-[9px] font-bold text-slate-400 uppercase font-mono tracking-widest">SaaS WORKSPACE</span>
+          </div>
+          <nav className="space-y-1">
+            <button
+              id="nav-dashboard-btn"
+              onClick={() => setTab('dashboard')}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded text-xs font-medium transition-all font-mono border ${
+                currentTab === 'dashboard'
+                  ? 'bg-[#1E3A5F] text-[#E2E8F0] border-[#3182CE]'
+                  : 'text-slate-300 border-transparent hover:bg-[#132C4F] hover:text-white'
+              }`}
             >
-              {users.map((u) => (
-                <option key={u.email} value={u.email}>
-                  {u.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="flex flex-col gap-2 pt-2 border-t border-[#1E3A5F]/60">
-            <div className="flex items-center justify-between text-[10px]">
-              <span className="text-slate-400 font-mono flex items-center gap-1.5">
-                <span className={`inline-block w-1.5 h-1.5 rounded-full ${isSyncing ? 'bg-amber-400 animate-ping' : 'bg-emerald-400'}`}></span>
-                {isSyncing ? 'Syncing...' : 'Cloud Connected'}
+              <div className="flex items-center gap-2.5">
+                <Settings className="w-3.5 h-3.5 text-blue-400" />
+                <span>USER DASHBOARD</span>
+              </div>
+            </button>
+
+            <button
+              id="nav-billing-btn"
+              onClick={() => setTab('billing')}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded text-xs font-medium transition-all font-mono border ${
+                currentTab === 'billing'
+                  ? 'bg-[#1E3A5F] text-[#E2E8F0] border-[#3182CE]'
+                  : 'text-slate-300 border-transparent hover:bg-[#132C4F] hover:text-white'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <CreditCard className="w-3.5 h-3.5 text-indigo-400" />
+                <span>BILLING & PREMIUM</span>
+              </div>
+              <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#112240] text-blue-400 font-mono border border-blue-900/40">
+                {userPlan?.toUpperCase() || 'FREE'}
               </span>
+            </button>
+
+            {isAdmin && (
               <button
-                onClick={onManualSync}
-                disabled={isSyncing}
-                className="text-[9px] bg-[#2B6CB0] hover:bg-[#3182CE] text-white font-bold px-2 py-1 rounded transition-all cursor-pointer disabled:opacity-50"
+                id="nav-admin-btn"
+                onClick={() => setTab('admin')}
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded text-xs font-medium transition-all font-mono border ${
+                  currentTab === 'admin'
+                    ? 'bg-[#1E3A5F] text-[#E2E8F0] border-[#3182CE]'
+                    : 'text-slate-300 border-transparent hover:bg-[#132C4F] hover:text-white'
+                }`}
               >
-                Sync Now
+                <div className="flex items-center gap-2.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>ADMIN OPERATIONS</span>
+                </div>
               </button>
-            </div>
-          </div>
+            )}
+          </nav>
         </div>
 
-        {/* Expert Review Level Seal / Status indicator */}
-        <div className="p-4 bg-[#08162B]/50 rounded border border-[#1E3A5F] flex flex-col gap-3 font-mono">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 bg-emerald-500/10 rounded border border-emerald-500/20 text-emerald-400">
-              <Award className="w-4 h-4" />
+        {/* Contributor Profile Switcher (Fallback Mode) */}
+        {!userEmail && (
+          <div className="p-4 rounded border border-[#1E3A5F] bg-[#08162B]/80 space-y-3 font-mono">
+            <div>
+              <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block mb-1.5">
+                LOCAL PRESET SWITCHER
+              </label>
+              <select
+                value={currentUser}
+                onChange={(e) => setCurrentUser(e.target.value)}
+                className="w-full bg-[#112240] border border-[#1E3A5F] hover:border-[#3182CE] rounded p-2 text-xs text-white focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+              >
+                {users.map((u) => (
+                  <option key={u.email} value={u.email}>
+                    {u.name}
+                  </option>
+                ))}
+              </select>
             </div>
-            <span className="text-[11px] font-bold text-slate-200">FEEDBACK TUNED</span>
           </div>
-          
-          <div className="space-y-1">
-            <div className="flex justify-between text-[9px] text-slate-400">
-              <span>SYSTEM ADAPTIVITY</span>
-              <span>{(learnedCount * 10) + 10}% ACCURACY</span>
-            </div>
-            <div className="w-full bg-slate-800 h-1 rounded-full overflow-hidden">
-              <div 
-                className="bg-emerald-400 h-full transition-all duration-500 rounded-full" 
-                style={{ width: `${Math.min(100, Math.max(15, learnedCount * 15 + 15))}%` }}
-              />
-            </div>
-          </div>
+        )}
 
-          <p className="text-[10px] text-slate-400 leading-normal">
-            Every review, teach override, or rating dynamically shapes references context, overriding general rules with engineering authority.
+        {/* Sync Controls */}
+        <div className="p-4 bg-[#112240] border-b border-[#1E3A5F]">
+          <button
+            onClick={onManualSync}
+            disabled={isSyncing}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded text-xs font-bold text-blue-100 bg-[#2B6CB0] hover:bg-[#3182CE] transition-colors disabled:opacity-50 cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
+            <span>{isSyncing ? 'SYNCING CLOUD...' : 'FORCE CLOUD SYNC'}</span>
+          </button>
+          <p className="text-center text-[9px] text-slate-500 mt-2 font-mono">
+            Requires active Network state.
           </p>
         </div>
       </div>
 
-      {/* Footnote */}
-      <div className="p-4 border-t border-[#1E3A5F] text-center text-[10px] text-slate-500 font-mono bg-[#08162B]">
-        CIVICCODE SYSTEM • v1.2-STABLE
+      {/* Footnote & Sign Out */}
+      <div className="p-4 border-t border-[#1E3A5F] space-y-3 font-mono bg-[#08162B] flex-shrink-0">
+        {userEmail ? (
+          onSignOut && (
+            <button
+              onClick={onSignOut}
+              className="w-full flex items-center justify-center gap-2 px-3.5 py-2 rounded text-xs font-bold text-rose-300 bg-rose-950/20 hover:bg-rose-950/40 border border-rose-900/40 hover:text-rose-200 transition-all cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>SIGN OUT SECURELY</span>
+            </button>
+          )
+        ) : (
+          <button
+            onClick={onRequestLogin}
+            className="w-full flex items-center justify-center gap-2 px-3.5 py-2 rounded text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 border border-blue-500 transition-all cursor-pointer"
+          >
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>LOGIN / SIGN UP</span>
+          </button>
+        )}
+        <div className="text-center text-[9px] text-slate-500">
+          CODEWISE SAAS • v1.2-STABLE
+        </div>
       </div>
     </aside>
   );

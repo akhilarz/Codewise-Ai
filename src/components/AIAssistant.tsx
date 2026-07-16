@@ -203,9 +203,9 @@ export default function AIAssistant({
   const matchedMemories = lastAiMessage?.matchedMemories || [];
 
   return (
-    <div className="flex-1 flex overflow-hidden bg-[#F4F7FA] relative bg-tech-grid">
+    <div className="flex-1 min-h-0 flex overflow-hidden bg-[#F4F7FA] relative bg-tech-grid">
       {/* LEFT PANEL: CHAT INTERFACE */}
-      <div className="flex-1 flex flex-col overflow-hidden border-r border-[#D0D9E5]">
+      <div className="flex-1 min-w-0 flex flex-col overflow-hidden border-r border-[#D0D9E5]">
         {/* Chat Header */}
         <header className="bg-white border-b border-[#D0D9E5] px-4 sm:px-6 py-4 flex items-center justify-between shadow-2xs">
           <div className="flex items-center gap-2 sm:gap-3">

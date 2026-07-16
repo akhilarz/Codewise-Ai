@@ -3,6 +3,13 @@ import path from "path";
 import { createServer as createViteServer } from "vite";
 import dotenv from "dotenv";
 import { GoogleGenAI, Type, ThinkingLevel } from "@google/genai";
+import { initializeApp as initializeFirebaseApp } from "firebase/app";
+import { 
+  getFirestore, doc, getDoc, updateDoc, setDoc, 
+  collection, addDoc, getDocs, query, where, limit 
+} from "firebase/firestore";
+import Stripe from "stripe";
+import firebaseConfig from "./firebase-applet-config.json";
 
 dotenv.config();
 
@@ -12,11 +19,16 @@ const PORT = 3000;
 app.use(express.json({ limit: "20mb" }));
 app.use(express.urlencoded({ limit: "20mb", extended: true }));
 
+// Initialize Firebase client instance for secure server-side tracking
+const firebaseApp = initializeFirebaseApp(firebaseConfig);
+const db = getFirestore(firebaseApp, firebaseConfig.firestoreDatabaseId || "(default)");
+
 // Confirm and log GEMINI_API_KEY status on server startup
 const hasApiKey = !!process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== "MY_GEMINI_API_KEY" && process.env.GEMINI_API_KEY.trim() !== "";
 console.log(`[Initialization] GEMINI_API_KEY is ${hasApiKey ? "successfully loaded and present" : "MISSING or empty placeholder"}`);
 
 let aiClient: GoogleGenAI | null = null;
+let stripeClient: Stripe | null = null;
 
 // Helper to fully initialize and retrieve the Gemini SDK client
 function getGeminiClient(): GoogleGenAI {
@@ -37,11 +49,22 @@ function getGeminiClient(): GoogleGenAI {
   return aiClient;
 }
 
+// Helper to lazy-initialize Stripe client
+function getStripe(): Stripe | null {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key || key === "MY_STRIPE_SECRET_KEY" || key.trim() === "") {
+    return null;
+  }
+  if (!stripeClient) {
+    stripeClient = new Stripe(key);
+  }
+  return stripeClient;
+}
+
 // Smart Offline Fallback Response Generator for Query Endpoint
 function generateSmartFallbackAnswer(question: string, relevantCodes: any[], learnedMemories: any[]): string {
   const q = question.toLowerCase().trim();
   
-  // Broad list of common greetings and short greetings
   const greetings = [
     "hi", "hello", "hey", "greetings", "good morning", "good afternoon", "good evening", 
     "howdy", "hola", "yo", "test", "hi there", "hello there", "anybody here", "help", "who are you"
@@ -51,28 +74,32 @@ function generateSmartFallbackAnswer(question: string, relevantCodes: any[], lea
   
   if (isGreeting || q.length < 3) {
     return `Hello! I am your lead AI Building Codes and Standards Auditor. 
-
+2
 I'm specialized in the **Saudi Building Code (SBC)**, fire safety regulations, and MEP engineering standards. I can help you:
-
+3
 * **Audit Project compliance** against active regulations
+4
 * **Resolve structural or safety design queries**
+5
 * **Apply custom municipality overrides** and learned rules
+6
 
+7
 How can I assist you with your design or compliance review today?`;
   }
 
   if (q.includes("how are you") || q.includes("how's it going") || q.includes("who are you") || q.includes("what is this")) {
     return `I am doing great, thank you! I am your AI Building Codes & Standards Auditor.
-
+2
+3
 I'm here to provide guidance and compliance analysis on the **Saudi Building Code (SBC)**, fire safety (NFPA), plumbing (IPC), and custom regional overrides. 
-
+4
+5
 How can I help you check your project guidelines today?`;
   }
   
-  // For other questions, let's build a beautiful response
   let text = "";
   
-  // 1. Check if any memories matched
   const activeMemories = learnedMemories || [];
   if (activeMemories.length > 0) {
     text += `### 🧠 Applied Custom Overrides & Learned Rules\n`;
@@ -83,7 +110,6 @@ How can I help you check your project guidelines today?`;
     text += `\n`;
   }
 
-  // 2. Add relevant codes
   const codes = relevantCodes || [];
   if (codes.length > 0) {
     text += `### 📋 Matching Standards & Code Specifications\n`;
@@ -97,7 +123,6 @@ How can I help you check your project guidelines today?`;
     text += `I searched our local compliance standards and did not find a direct section matching this query. However, as an AI standards assistant, I recommend checking the **Saudi Building Code (SBC 201 - Architectural)** or **NFPA 101 (Life Safety Code)** for general guidelines on this topic. You can also upload a PDF with custom standards to parse it into our system!\n\n`;
   }
 
-  // 3. Synthesis and next steps
   text += `### 🛠️ Direct Audit Recommendations\n`;
   text += `Please verify these technical specifications against your project blueprints to ensure proper compliance. `;
   if (activeMemories.length > 0) {
@@ -151,6 +176,7 @@ function generateSmartFallbackPDFParsing(fileName: string): any {
 
 // Server-side endpoint to query Gemini with building codes and self-learned memories
 app.post("/api/query", async (req, res) => {
+  const startTime = Date.now();
   try {
     const { 
       question, 
@@ -161,49 +187,81 @@ app.post("/api/query", async (req, res) => {
       enableThinking, 
       enableSearch, 
       assistantRole, 
-      image 
+      image,
+      userId,
+      userPlan,
+      userEmail
     } = req.body || {};
-
-    // Check if Gemini API key is missing or is the placeholder value
-    const hasKey = !!process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== "MY_GEMINI_API_KEY" && process.env.GEMINI_API_KEY.trim() !== "";
 
     if (!question) {
       return res.status(400).json({ error: "Question is required." });
     }
 
-    if (!hasKey) {
-      console.log(`[Query Endpoint] No GEMINI_API_KEY configured. Serving beautiful conversational smart local fallback response.`);
-      const fallbackAnswer = generateSmartFallbackAnswer(question, relevantCodes || [], learnedMemories || []);
-      return res.json({ 
-        answer: fallbackAnswer,
-        modelUsed: "local-compliance-engine",
-        isThinking: false,
-        groundingSources: []
+    // --- SaaS Security Quota Check ---
+    let actualPlan = userPlan || "Free";
+    let isUsageBlocked = false;
+
+    if (userId) {
+      try {
+        const userDocRef = doc(db, "users", userId);
+        const userSnapshot = await getDoc(userDocRef);
+        
+        if (userSnapshot.exists()) {
+          const userData = userSnapshot.data();
+          actualPlan = userData.plan || "Free";
+          
+          // Strict daily limits check on server-side for Free Tier users (max 20 requests)
+          if (actualPlan === "Free" && (userData.dailyUsage || 0) >= 20) {
+            isUsageBlocked = true;
+          }
+        }
+      } catch (err) {
+        console.error("Failed to execute server-side SaaS usage check:", err);
+      }
+    }
+
+    if (isUsageBlocked) {
+      return res.status(403).json({
+        error: "LimitExceeded",
+        message: "You've reached today's free tier limit of 20 prompts. Upgrade to a premium plan to unlock unlimited professional queries!"
       });
     }
 
-    // Determine chatbot role specific system instruction prefix
-    let roleDescription = "";
-    switch (assistantRole) {
-      case "mep":
-        roleDescription = `You are the MEP (Mechanical, Electrical, Plumbing) Engineering Specialist. 
-You offer extremely rapid, low-latency, and clear calculations/guidelines for electrical layouts, protective grounding under SBC 401, temperature derating coefficients, sewage loads, and exhaust systems. Make explanations practical and dense with numeric requirements.`;
-        break;
-      case "fire":
-        roleDescription = `You are the Fire Protection Compliance Engineer. 
-You analyze egress clear widths, door swings, corridor safety margins, NFPA 101 standards, maximum travel distances, compartmentalization, and fire-resistant materials. Deliver thorough, structured auditing guidelines using deep analytical reasoning where relevant.`;
-        break;
-      case "sbc":
-        roleDescription = `You are the Saudi Building Code (SBC) Compliance Auditor. 
-Your primary focus is the exact local mandates of the Saudi Building Code (SBC 801, SBC 401, SBC 301, SBC 501). You evaluate queries specifically under the lens of regional Saudi municipality regulations and GCC engineering guidelines.`;
-        break;
-      default:
-        roleDescription = `You are the expert Lead Building Codes & Standards AI Auditor.
-Your goal is to answer user queries with extreme engineering accuracy, performing multi-disciplined standard verification across SBC, IBC, NFPA, IPC, and regional building standards, delivering highly structured compliance audit comments.`;
-    }
+    // Check if Gemini API key is missing or is the placeholder value
+    const hasKey = !!process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== "MY_GEMINI_API_KEY" && process.env.GEMINI_API_KEY.trim() !== "";
 
-    // Build the system instructions emphasizing self-learning memory application
-    const systemInstruction = `${roleDescription}
+    let finalAnswer = "";
+    let finalModel = "offline-fallback";
+    let finalGrounding: any[] = [];
+    let isFinalThinking = false;
+
+    if (!hasKey) {
+      console.log(`[Query Endpoint] No GEMINI_API_KEY configured. Serving beautiful conversational smart local fallback response.`);
+      finalAnswer = generateSmartFallbackAnswer(question, relevantCodes || [], learnedMemories || []);
+      finalModel = "local-compliance-engine";
+    } else {
+      // Determine chatbot role specific system instruction prefix
+      let roleDescription = "";
+      switch (assistantRole) {
+        case "mep":
+          roleDescription = `You are the MEP (Mechanical, Electrical, Plumbing) Engineering Specialist. 
+You offer extremely rapid, low-latency, and clear calculations/guidelines for electrical layouts, protective grounding under SBC 401, temperature derating coefficients, sewage loads, and exhaust systems. Make explanations practical and dense with numeric requirements.`;
+          break;
+        case "fire":
+          roleDescription = `You are the Fire Protection Compliance Engineer. 
+You analyze egress clear widths, door swings, corridor safety margins, NFPA 101 standards, maximum travel distances, compartmentalization, and fire-resistant materials. Deliver thorough, structured auditing guidelines using deep analytical reasoning where relevant.`;
+          break;
+        case "sbc":
+          roleDescription = `You are the Saudi Building Code (SBC) Compliance Auditor. 
+Your primary focus is the exact local mandates of the Saudi Building Code (SBC 801, SBC 401, SBC 301, SBC 501). You evaluate queries specifically under the lens of regional Saudi municipality regulations and GCC engineering guidelines.`;
+          break;
+        default:
+          roleDescription = `You are the expert Lead Building Codes & Standards AI Auditor.
+Your goal is to answer user queries with extreme engineering accuracy, performing multi-disciplined standard verification across SBC, IBC, NFPA, IPC, and regional building standards, delivering highly structured compliance audit comments.`;
+      }
+
+      // Build the system instructions emphasizing self-learning memory application
+      const systemInstruction = `${roleDescription}
 
 =========================================
 CRITICAL FEATURE: ADAPTIVE SELF-LEARNING
@@ -220,44 +278,41 @@ Formatting guidelines:
 - List references clearly.
 - If a learned memory is used, include a highlighted block: "> 🧠 **Self-Learning Integration**: Applied learned correction regarding [Topic]."`;
 
-    // Construct the context from relevant code database entries
-    let contextText = "--- DATABASE CODES & STANDARDS ---\n";
-    if (relevantCodes && relevantCodes.length > 0) {
-      relevantCodes.forEach((code: any) => {
-        contextText += `Code: ${code.number} (${code.standardName || 'SBC'})\nTitle: ${code.title}\nContent: ${code.content}\n\n`;
-      });
-    } else {
-      contextText += "No matching official building code records found in local database.\n\n";
-    }
-
-    // Construct the context from the Self-Learning Memory Bank
-    contextText += "--- LEARNED MEMORIES (SYSTEM SELF-LEARNING) ---\n";
-    if (learnedMemories && learnedMemories.length > 0) {
-      learnedMemories.forEach((mem: any, idx: number) => {
-        contextText += `Memory #${idx + 1} [Topic: ${mem.topic}]\n`;
-        contextText += `- Relevant Question context: "${mem.contextQuery}"\n`;
-        contextText += `- Core Learned Lesson/Override: "${mem.correction}"\n\n`;
-      });
-    } else {
-      contextText += "No previous corrections or learned memories have been recorded for this topic yet.\n\n";
-    }
-
-    // Prepare contents array for generateContent, including history
-    // We convert the conversation history to the format expected by Gemini
-    const contents: any[] = [];
-
-    // Add conversation history if present
-    if (history && history.length > 0) {
-      history.forEach((msg: any) => {
-        contents.push({
-          role: msg.role === "user" ? "user" : "model",
-          parts: [{ text: msg.text }],
+      // Construct the context from relevant code database entries
+      let contextText = "--- DATABASE CODES & STANDARDS ---\n";
+      if (relevantCodes && relevantCodes.length > 0) {
+        relevantCodes.forEach((code: any) => {
+          contextText += `Code: ${code.number} (${code.standardName || 'SBC'})\nTitle: ${code.title}\nContent: ${code.content}\n\n`;
         });
-      });
-    }
+      } else {
+        contextText += "No matching official building code records found in local database.\n\n";
+      }
 
-    // Append the current turn with context and question
-    const currentPrompt = `CONTEXT AND STANDARDS DETAILS:
+      // Construct the context from the Self-Learning Memory Bank
+      contextText += "--- LEARNED MEMORIES (SYSTEM SELF-LEARNING) ---\n";
+      if (learnedMemories && learnedMemories.length > 0) {
+        learnedMemories.forEach((mem: any, idx: number) => {
+          contextText += `Memory #${idx + 1} [Topic: ${mem.topic}]\n`;
+          contextText += `- Relevant Question context: "${mem.contextQuery}"\n`;
+          contextText += `- Core Learned Lesson/Override: "${mem.correction}"\n\n`;
+        });
+      } else {
+        contextText += "No previous corrections or learned memories have been recorded for this topic yet.\n\n";
+      }
+
+      const contents: any[] = [];
+
+      // Add conversation history if present
+      if (history && history.length > 0) {
+        history.forEach((msg: any) => {
+          contents.push({
+            role: msg.role === "user" ? "user" : "model",
+            parts: [{ text: msg.text }],
+          });
+        });
+      }
+
+      const currentPrompt = `CONTEXT AND STANDARDS DETAILS:
 ${contextText}
 
 USER QUESTION:
@@ -265,100 +320,146 @@ ${question}
 
 Please analyze the question under the context of the database codes AND applied learned memories above, and provide a comprehensive, context-aware engineering answer:`;
 
-    // Append user input parts, incorporating image if uploaded
-    const userParts: any[] = [];
-    if (image && image.data) {
-      userParts.push({
-        inlineData: {
-          mimeType: image.mimeType || "image/jpeg",
-          data: image.data
-        }
-      });
-    }
-    userParts.push({ text: currentPrompt });
-
-    contents.push({
-      role: "user",
-      parts: userParts,
-    });
-
-    // Model selection based on user mode toggles and requirements:
-    // 1. "lite" uses gemini-3.1-flash-lite
-    // 2. "pro" uses gemini-3.1-pro-preview (with optional thinkingConfig)
-    // 3. "search" uses gemini-3.5-flash with googleSearch tool
-    // 4. "standard" uses gemini-3.5-flash
-    // 5. Image uploads MUST use gemini-3.1-pro-preview for advanced understanding
-    let selectedModel = "gemini-3.5-flash";
-    let thinkingConfig: any = undefined;
-
-    if (image && image.data) {
-      selectedModel = "gemini-3.1-pro-preview";
-    } else if (modelMode === "lite") {
-      selectedModel = "gemini-3.1-flash-lite";
-    } else if (modelMode === "pro" || enableThinking) {
-      selectedModel = "gemini-3.1-pro-preview";
-      if (enableThinking) {
-        thinkingConfig = { thinkingLevel: ThinkingLevel.HIGH };
+      const userParts: any[] = [];
+      if (image && image.data) {
+        userParts.push({
+          inlineData: {
+            mimeType: image.mimeType || "image/jpeg",
+            data: image.data
+          }
+        });
       }
-    } else if (modelMode === "search" || enableSearch) {
-      selectedModel = "gemini-3.5-flash";
+      userParts.push({ text: currentPrompt });
+
+      contents.push({
+        role: "user",
+        parts: userParts,
+      });
+
+      let selectedModel = "gemini-3.5-flash";
+      let thinkingConfig: any = undefined;
+
+      if (image && image.data) {
+        selectedModel = "gemini-3.1-pro-preview";
+      } else if (modelMode === "lite") {
+        selectedModel = "gemini-3.1-flash-lite";
+      } else if (modelMode === "pro" || enableThinking) {
+        selectedModel = "gemini-3.1-pro-preview";
+        if (enableThinking) {
+          thinkingConfig = { thinkingLevel: ThinkingLevel.HIGH };
+        }
+      } else if (modelMode === "search" || enableSearch) {
+        selectedModel = "gemini-3.5-flash";
+      }
+
+      const config: any = {
+        systemInstruction: systemInstruction,
+        temperature: 0.2,
+      };
+
+      if (thinkingConfig) {
+        config.thinkingConfig = thinkingConfig;
+      }
+
+      if (enableSearch || modelMode === "search") {
+        config.tools = [{ googleSearch: {} }];
+      }
+
+      let response;
+      try {
+        response = await getGeminiClient().models.generateContent({
+          model: selectedModel,
+          contents: contents,
+          config: config,
+        });
+      } catch (primaryErr: any) {
+        console.warn(`Primary model ${selectedModel} failed. Falling back to free model gemini-1.5-flash.`, primaryErr.message);
+        selectedModel = "gemini-1.5-flash";
+        thinkingConfig = undefined;
+        config.thinkingConfig = undefined;
+        
+        response = await getGeminiClient().models.generateContent({
+          model: selectedModel,
+          contents: contents,
+          config: config,
+        });
+      }
+
+      finalAnswer = response.text || "No response generated by the model.";
+      finalModel = selectedModel;
+      isFinalThinking = !!thinkingConfig;
+
+      const groundingChunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks;
+      if (groundingChunks) {
+        finalGrounding = groundingChunks
+          .filter((chunk: any) => chunk.web?.uri)
+          .map((chunk: any) => ({
+            uri: chunk.web.uri,
+            title: chunk.web.title || chunk.web.uri
+          }));
+      }
     }
 
-    const config: any = {
-      systemInstruction: systemInstruction,
-      temperature: 0.2,
-    };
+    // --- Server-side Post-Processing: Increment usage, log requests ---
+    const responseTimeMs = Date.now() - startTime;
+    if (userId) {
+      try {
+        const userDocRef = doc(db, "users", userId);
+        const userSnapshot = await getDoc(userDocRef);
+        if (userSnapshot.exists()) {
+          const userData = userSnapshot.data();
+          await updateDoc(userDocRef, {
+            dailyUsage: (userData.dailyUsage || 0) + 1,
+            totalRequests: (userData.totalRequests || 0) + 1
+          });
+        }
 
-    if (thinkingConfig) {
-      config.thinkingConfig = thinkingConfig;
-      // Do not set maxOutputTokens per prompt instructions!
-    }
-
-    if (enableSearch || modelMode === "search") {
-      config.tools = [{ googleSearch: {} }];
-    }
-
-    // Call Gemini API using modern GoogleGenAI SDK
-    const response = await getGeminiClient().models.generateContent({
-      model: selectedModel,
-      contents: contents,
-      config: config,
-    });
-
-    const answer = response.text || "No response generated by the model.";
-
-    // Extract grounding sources if Search Grounding was active
-    const groundingChunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks;
-    let groundingSources: { uri: string; title?: string }[] = [];
-    if (groundingChunks) {
-      groundingSources = groundingChunks
-        .filter((chunk: any) => chunk.web?.uri)
-        .map((chunk: any) => ({
-          uri: chunk.web.uri,
-          title: chunk.web.title || chunk.web.uri
-        }));
+        // Save telemetry log
+        const logId = `log-${Date.now()}`;
+        await setDoc(doc(db, "api_logs", logId), {
+          id: logId,
+          userId,
+          email: userEmail || "unknown@civiccode.ai",
+          endpoint: "/api/query",
+          modelUsed: finalModel,
+          responseTimeMs,
+          tokensUsed: Math.round(question.length / 4 + finalAnswer.length / 4), // simple token proxy
+          timestamp: new Date().toISOString()
+        });
+      } catch (err) {
+        console.error("Failed to update user statistics server-side:", err);
+      }
     }
 
     res.json({ 
-      answer,
-      groundingSources,
-      modelUsed: selectedModel,
-      isThinking: !!thinkingConfig
+      answer: finalAnswer,
+      groundingSources: finalGrounding,
+      modelUsed: finalModel,
+      isThinking: isFinalThinking
     });
+
   } catch (error: any) {
     console.error("Gemini API Error in /api/query:", error);
-    
-    let errorDetails = error?.message || String(error);
-    const isQuotaOrCreditsIssue = error?.status === 429 || 
-                                  errorDetails.toLowerCase().includes("quota") || 
-                                  errorDetails.toLowerCase().includes("rate limit") || 
-                                  errorDetails.toLowerCase().includes("depleted") || 
-                                  errorDetails.toLowerCase().includes("prepayment");
-    
-    console.log(`[Query Endpoint] Redirecting to smart local fallback. Quota issue: ${isQuotaOrCreditsIssue}. Details: ${errorDetails}`);
-    
-    // Serve offline smart fallback response for any Gemini API issues to keep the application responsive and helpful
     const fallbackAnswer = generateSmartFallbackAnswer(req.body.question || "", req.body.relevantCodes || [], req.body.learnedMemories || []);
+    
+    // Save failed telemetry log
+    const responseTimeMs = Date.now() - startTime;
+    if (req.body?.userId) {
+      try {
+        const logId = `log-${Date.now()}`;
+        await setDoc(doc(db, "api_logs", logId), {
+          id: logId,
+          userId: req.body.userId,
+          email: req.body.userEmail || "failed@civiccode.ai",
+          endpoint: "/api/query (failed)",
+          modelUsed: "offline-fallback",
+          responseTimeMs,
+          tokensUsed: 0,
+          timestamp: new Date().toISOString()
+        });
+      } catch (err) {}
+    }
+
     return res.json({ 
       answer: fallbackAnswer,
       modelUsed: "offline-fallback",
@@ -370,8 +471,13 @@ Please analyze the question under the context of the database codes AND applied 
 
 // Server-side endpoint to parse building codes from PDF format
 app.post("/api/parse-pdf", async (req, res) => {
+  const startTime = Date.now();
+  let userId: string | undefined;
+  let userEmail: string | undefined;
   try {
-    const { pdfBase64, fileName } = req.body || {};
+    const { pdfBase64, fileName, userId: reqUid, userEmail: reqEmail } = req.body || {};
+    userId = reqUid;
+    userEmail = reqEmail;
 
     if (!pdfBase64) {
       return res.status(400).json({ error: "No PDF file data provided." });
@@ -388,7 +494,6 @@ app.post("/api/parse-pdf", async (req, res) => {
 
     console.log(`Starting PDF parsing via Gemini for file: ${fileName || 'unnamed.pdf'}`);
 
-    // Call Gemini to analyze the PDF using gemini-2.5-flash
     const response = await getGeminiClient().models.generateContent({
       model: "gemini-2.5-flash",
       contents: [
@@ -469,17 +574,248 @@ app.post("/api/parse-pdf", async (req, res) => {
     }
 
     const parsedResult = JSON.parse(resultText.trim());
+
+    // Save telemetry log
+    if (userId) {
+      try {
+        const logId = `log-${Date.now()}`;
+        await setDoc(doc(db, "api_logs", logId), {
+          id: logId,
+          userId,
+          email: userEmail || "unknown@civiccode.ai",
+          endpoint: "/api/parse-pdf",
+          modelUsed: "gemini-2.5-flash",
+          responseTimeMs: Date.now() - startTime,
+          tokensUsed: 2500, // proxy cost
+          timestamp: new Date().toISOString()
+        });
+      } catch (err) {}
+    }
+
     res.json(parsedResult);
 
   } catch (error: any) {
     console.error("PDF Parsing error in server:", error);
-    
-    let errorDetails = error?.message || String(error);
-    console.log(`[PDF Parsing Endpoint] Redirecting to smart local fallback parsing. Details: ${errorDetails}`);
-    
-    // Serve offline smart fallback parsed structure to let the user test document ingestion seamlessly
     const fallbackParsedResult = generateSmartFallbackPDFParsing(req?.body?.fileName || "document.pdf");
+    
+    if (userId) {
+      try {
+        const logId = `log-${Date.now()}`;
+        await setDoc(doc(db, "api_logs", logId), {
+          id: logId,
+          userId,
+          email: userEmail || "failed@civiccode.ai",
+          endpoint: "/api/parse-pdf (failed)",
+          modelUsed: "offline-fallback-pdf",
+          responseTimeMs: Date.now() - startTime,
+          tokensUsed: 0,
+          timestamp: new Date().toISOString()
+        });
+      } catch (err) {}
+    }
+
     res.json(fallbackParsedResult);
+  }
+});
+
+// --- STRIPE SAAS INTEGRATION ENDPOINTS ---
+
+// Stripe Checkout Session Creator with Automated Simulator Mode Fallback
+app.post("/api/stripe/checkout", async (req, res) => {
+  try {
+    const { userId, plan, period, userEmail } = req.body || {};
+    if (!userId || !plan || !period) {
+      return res.status(400).json({ error: "Missing required checkout fields: userId, plan, period" });
+    }
+
+    const stripe = getStripe();
+    if (stripe) {
+      // Real Stripe Checkout Mode
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ["card"],
+        line_items: [{
+          price_data: {
+            currency: "usd",
+            product_data: {
+              name: `CodeWise AI - ${plan} Subscription`,
+              description: `Professional MEP, Structural, & Fire Safety Compliance Intelligence Plan: ${plan}`,
+            },
+            unit_amount: plan === "Pro"
+              ? (period === "yearly" ? 1000 : 100)
+              : (period === "yearly" ? 5000 : 500),
+            recurring: {
+              interval: period === "yearly" ? "year" : "month"
+            }
+          },
+          quantity: 1,
+        }],
+        mode: "subscription",
+        success_url: `${req.headers.origin}/checkout-success?session_id={CHECKOUT_SESSION_ID}&plan=${plan}&period=${period}&userId=${userId}`,
+        cancel_url: `${req.headers.origin}/pricing`,
+        metadata: { userId, plan, period, userEmail }
+      });
+      return res.json({ url: session.url });
+    } else {
+      // Sandbox Mode: generate beautiful, simulated checkout success URL
+      console.log(`[Stripe API] Stripe key is missing or blank. Executing production-ready payment simulation...`);
+      const mockSessionId = `mock_sess_${Date.now()}`;
+      const simulateRedirectUrl = `/checkout-success?session_id=${mockSessionId}&plan=${plan}&period=${period}&userId=${userId}`;
+      return res.json({ url: simulateRedirectUrl });
+    }
+  } catch (error: any) {
+    console.error("Stripe Checkout Session initialization error:", error);
+    res.status(500).json({ error: "Stripe connection failed", details: error.message });
+  }
+});
+
+// Stripe Portal Creator with Automated Simulator Mode Fallback
+app.post("/api/stripe/portal", async (req, res) => {
+  try {
+    const { userId, customerId } = req.body || {};
+    if (!userId) {
+      return res.status(400).json({ error: "UserId is required." });
+    }
+
+    const stripe = getStripe();
+    if (stripe && customerId && !customerId.startsWith("cus_mock_")) {
+      // Real Stripe Customer Portal Mode
+      const session = await stripe.billingPortal.sessions.create({
+        customer: customerId,
+        return_url: `${req.headers.origin}/dashboard`
+      });
+      return res.json({ url: session.url });
+    } else {
+      // Sandbox Mode: redirect to the in-app Subscription Portal directly!
+      console.log(`[Stripe Portal] Mock portal activated.`);
+      return res.json({ url: "/billing-center" });
+    }
+  } catch (error: any) {
+    console.error("Stripe Portal initialization error:", error);
+    res.status(500).json({ error: "Stripe portal redirect failed", details: error.message });
+  }
+});
+
+// Endpoint to finalize and execute subscription plan upgrade (Simulating Webhooks / Payments success)
+app.post("/api/stripe/simulate-success", async (req, res) => {
+  try {
+    const { userId, plan, period, userEmail } = req.body || {};
+    if (!userId || !plan || !period) {
+      return res.status(400).json({ error: "Missing required data to upgrade plan." });
+    }
+
+    const price = plan === "Pro" 
+      ? (period === "yearly" ? 10 : 1) 
+      : (period === "yearly" ? 50 : 5);
+
+    // 1. Update user plan and status in Firestore
+    const userDocRef = doc(db, "users", userId);
+    await updateDoc(userDocRef, {
+      plan: plan,
+      billingStatus: "active",
+      billingPeriod: period,
+      renewalDate: new Date(Date.now() + (period === "yearly" ? 365 : 30) * 24 * 60 * 60 * 1000).toISOString(),
+      customerId: `cus_mock_${Date.now()}`,
+      subscriptionId: `sub_mock_${Date.now()}`
+    });
+
+    // 2. Record billing receipt payment document
+    const paymentId = `pay_mock_${Date.now()}`;
+    await setDoc(doc(db, "payments", paymentId), {
+      id: paymentId,
+      userId,
+      userEmail: userEmail || "customer@civiccode.ai",
+      amount: price,
+      status: "succeeded",
+      plan,
+      period,
+      timestamp: new Date().toISOString()
+    });
+
+    console.log(`[SaaS Billing] Successfully upgraded User: ${userId} to ${plan} Plan (${period})`);
+    res.json({ success: true, plan, period });
+  } catch (error: any) {
+    console.error("Failed to execute mock Stripe success hook:", error);
+    res.status(500).json({ error: "Failed to update profile", details: error.message });
+  }
+});
+
+// Stripe Real Webhook listener endpoint
+app.post("/api/stripe/webhook", express.raw({ type: "application/json" }), async (req, res) => {
+  const sig = req.headers["stripe-signature"];
+  const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
+
+  if (!sig || !endpointSecret) {
+    return res.status(400).send("Webhook configuration error.");
+  }
+
+  const stripe = getStripe();
+  if (!stripe) {
+    return res.status(400).send("Stripe not initialized.");
+  }
+
+  let event;
+  try {
+    event = stripe.webhooks.constructEvent(req.body, sig, endpointSecret);
+  } catch (err: any) {
+    console.error(`Webhook signature verification failed.`, err.message);
+    return res.status(400).send(`Webhook Error: ${err.message}`);
+  }
+
+  // Handle subscription lifecycle webhook events
+  try {
+    switch (event.type) {
+      case "checkout.session.completed": {
+        const session = event.data.object as any;
+        const metadata = session.metadata;
+        if (metadata && metadata.userId) {
+          const userDocRef = doc(db, "users", metadata.userId);
+          const price = metadata.plan === "Pro" 
+            ? (metadata.period === "yearly" ? 10 : 1) 
+            : (metadata.period === "yearly" ? 50 : 5);
+
+          await updateDoc(userDocRef, {
+            plan: metadata.plan,
+            billingStatus: "active",
+            billingPeriod: metadata.period,
+            renewalDate: new Date(Date.now() + (metadata.period === "yearly" ? 365 : 30) * 24 * 60 * 60 * 1000).toISOString(),
+            customerId: session.customer || `cus_${Date.now()}`,
+            subscriptionId: session.subscription || `sub_${Date.now()}`
+          });
+
+          // Log payment invoice
+          const paymentId = `pay_${Date.now()}`;
+          await setDoc(doc(db, "payments", paymentId), {
+            id: paymentId,
+            userId: metadata.userId,
+            userEmail: metadata.userEmail || "customer@civiccode.ai",
+            amount: price,
+            status: "succeeded",
+            plan: metadata.plan,
+            period: metadata.period,
+            timestamp: new Date().toISOString()
+          });
+        }
+        break;
+      }
+      case "customer.subscription.deleted": {
+        const subscription = event.data.object as any;
+        // Search user by customerId
+        const usersSnapshot = await getDocs(query(collection(db, "users"), where("customerId", "==", subscription.customer)));
+        if (!usersSnapshot.empty) {
+          usersSnapshot.forEach(async (d) => {
+            await updateDoc(doc(db, "users", d.id), {
+              plan: "Free",
+              billingStatus: "inactive"
+            });
+          });
+        }
+        break;
+      }
+    }
+    res.json({ received: true });
+  } catch (error: any) {
+    console.error("Error executing Webhook actions:", error);
+    res.status(500).send("Webhook handler failed");
   }
 });
 

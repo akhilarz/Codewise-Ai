@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { CodeStandard, CodeSection } from '../types';
-import { Search, Plus, Filter, BookOpen, AlertCircle, Sparkles, Check, CheckCircle } from 'lucide-react';
+import { Search, Plus, Filter, BookOpen, AlertCircle, Sparkles, Check, CheckCircle, Menu } from 'lucide-react';
 
 interface BrowseCodesProps {
   standards: CodeStandard[];
   addCustomSection: (section: Omit<CodeSection, 'id'>, standardDetails: { name: string; fullName: string; description: string; category: any }) => void;
+  onToggleSidebar?: () => void;
 }
 
-export default function BrowseCodes({ standards, addCustomSection }: BrowseCodesProps) {
+export default function BrowseCodes({ standards, addCustomSection, onToggleSidebar }: BrowseCodesProps) {
   // Navigation & Search State
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -129,10 +130,21 @@ export default function BrowseCodes({ standards, addCustomSection }: BrowseCodes
   return (
     <div className="flex-1 flex flex-col overflow-hidden bg-slate-50">
       {/* View Header */}
-      <header className="bg-white border-b border-slate-200 px-8 py-6 flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-display font-bold text-slate-900">Engineering Standards Library</h2>
-          <p className="text-xs text-slate-500">Browse, search, and register building codes used by the AI engine.</p>
+      <header className="bg-white border-b border-slate-200 px-4 sm:px-8 py-4 sm:py-6 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          {onToggleSidebar && (
+            <button
+              onClick={onToggleSidebar}
+              className="p-2 -ml-2 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
+              title="Toggle Sidebar"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+          )}
+          <div>
+            <h2 className="text-lg sm:text-xl font-display font-bold text-slate-900 leading-tight">Engineering Standards Library</h2>
+            <p className="text-2xs sm:text-xs text-slate-500">Browse, search, and register building codes used by the AI engine.</p>
+          </div>
         </div>
         <button
           id="toggle-add-form-btn"
@@ -140,21 +152,22 @@ export default function BrowseCodes({ standards, addCustomSection }: BrowseCodes
             setShowAddForm(!showAddForm);
             setSuccessMsg(false);
           }}
-          className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors shadow-sm cursor-pointer"
+          className="flex items-center gap-1.5 sm:gap-2 bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer whitespace-nowrap"
         >
-          {showAddForm ? 'Browse Standards' : 'Add New Code Section'}
+          <span className="hidden xs:inline">{showAddForm ? 'Browse Standards' : 'Add New Code'}</span>
+          <span className="xs:hidden">{showAddForm ? 'Browse' : 'Add'}</span>
           {!showAddForm && <Plus className="w-4 h-4" />}
         </button>
       </header>
 
       {/* Main Panel */}
-      <div className="flex-1 overflow-y-auto px-8 py-6">
+      <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-4 sm:py-6">
         {showAddForm ? (
           /* ADD CODE FORM */
           <div className="max-w-3xl mx-auto bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <div className="p-6 border-b border-slate-200 bg-slate-50">
               <h3 className="text-md font-display font-bold text-slate-800">Register New Standard or Section</h3>
-              <p className="text-xs text-slate-500 mt-1">Add a legal building code section. This will be searchable by the integrated LLM to answer future user queries.</p>
+              <p className="text-xs text-slate-500 mt-1">Add a legal building code section. This will be searchable by the assistant to answer future user queries.</p>
             </div>
 
             <form onSubmit={handleSubmit} className="p-6 space-y-6">
@@ -162,7 +175,7 @@ export default function BrowseCodes({ standards, addCustomSection }: BrowseCodes
                 <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-3 text-emerald-800 text-sm font-medium animate-fadeIn">
                   <CheckCircle className="w-5 h-5 text-emerald-600 flex-shrink-0" />
                   <div>
-                    <span className="font-bold">Success!</span> New code section registered in database. The LLM can now read this to answer queries.
+                    <span className="font-bold">Success!</span> New code section registered in database. The assistant can now read this to answer queries.
                   </div>
                 </div>
               )}
@@ -432,6 +445,11 @@ export default function BrowseCodes({ standards, addCustomSection }: BrowseCodes
                         </h4>
                       </div>
                       <div className="flex items-center gap-2">
+                        {sec.author && (
+                          <span className="text-3xs font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-100">
+                            By {sec.author}
+                          </span>
+                        )}
                         <span className="text-3xs font-mono px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 uppercase font-semibold">
                           {sec.category}
                         </span>

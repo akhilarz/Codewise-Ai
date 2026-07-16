@@ -7,6 +7,8 @@ export interface CodeSection {
   content: string; // The legal/technical text
   keywords: string[];
   category: string; // e.g., "Fire Safety", "Plumbing", "Electrical", "Structural"
+  author?: string;
+  authorEmail?: string;
 }
 
 export interface CodeStandard {
@@ -28,6 +30,8 @@ export interface LearnedMemory {
   createdAt: string;
   enabled: boolean;
   useCount: number;
+  author?: string;
+  authorEmail?: string;
 }
 
 export interface ChatMessage {

@@ -26,6 +26,15 @@ app.post("/api/query", async (req, res) => {
   try {
     const { question, relevantCodes, learnedMemories, history } = req.body;
 
+    // Check if Gemini API key is missing or is the placeholder value
+    if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === "MY_GEMINI_API_KEY" || process.env.GEMINI_API_KEY.trim() === "") {
+      return res.status(400).json({
+        error: "Missing GEMINI_API_KEY configuration.",
+        details: "Please configure your GEMINI_API_KEY under the Secrets section in the AI Studio Settings menu to activate the live assistant.",
+        isConfigError: true
+      });
+    }
+
     if (!question) {
       return res.status(400).json({ error: "Question is required." });
     }

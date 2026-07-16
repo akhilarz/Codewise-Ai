@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
 import { LearnedMemory } from '../types';
-import { Brain, Trash2, ShieldAlert, Check, Calendar, Activity, ToggleLeft, ToggleRight, Plus, Sparkles, BookOpen } from 'lucide-react';
+import { Brain, Trash2, ShieldAlert, Check, Calendar, Activity, ToggleLeft, ToggleRight, Plus, Sparkles, BookOpen, Menu } from 'lucide-react';
 
 interface MemoryBankProps {
   memories: LearnedMemory[];
   onToggleMemory: (id: string) => void;
   onDeleteMemory: (id: string) => void;
   onAddMemory: (memory: Omit<LearnedMemory, 'id' | 'createdAt' | 'useCount'>) => void;
+  onToggleSidebar?: () => void;
 }
 
-export default function MemoryBank({ memories, onToggleMemory, onDeleteMemory, onAddMemory }: MemoryBankProps) {
+export default function MemoryBank({ memories, onToggleMemory, onDeleteMemory, onAddMemory, onToggleSidebar }: MemoryBankProps) {
   const [showAddModal, setShowAddModal] = useState(false);
   const [topic, setTopic] = useState('');
   const [contextQuery, setContextQuery] = useState('');
@@ -48,35 +49,47 @@ export default function MemoryBank({ memories, onToggleMemory, onDeleteMemory, o
   return (
     <div className="flex-1 flex flex-col overflow-hidden bg-slate-50">
       {/* View Header */}
-      <header className="bg-white border-b border-slate-200 px-8 py-6 flex items-center justify-between flex-shrink-0">
-        <div>
-          <h2 className="text-xl font-display font-bold text-slate-900 flex items-center gap-2">
-            <Brain className="w-6 h-6 text-emerald-500" />
-            <span>AI Brain & Self-Learning Memory Bank</span>
-          </h2>
-          <p className="text-xs text-slate-500">Inspect and control what custom guidelines and corrections the integrated LLM has acquired over time.</p>
+      <header className="bg-white border-b border-slate-200 px-4 sm:px-8 py-4 sm:py-6 flex items-center justify-between flex-shrink-0">
+        <div className="flex items-center gap-3">
+          {onToggleSidebar && (
+            <button
+              onClick={onToggleSidebar}
+              className="p-2 -ml-2 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
+              title="Toggle Sidebar"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+          )}
+          <div>
+            <h2 className="text-lg sm:text-xl font-display font-bold text-slate-900 flex items-center gap-1.5 sm:gap-2 leading-tight">
+              <Brain className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-500 hidden xs:block" />
+              <span>Adaptive Overrides Bank</span>
+            </h2>
+            <p className="text-2xs sm:text-xs text-slate-500">Inspect and manage custom regulatory guidelines applied over baseline standards.</p>
+          </div>
         </div>
         <button
           id="manual-teach-btn"
           onClick={() => setShowAddModal(!showAddModal)}
-          className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors shadow-sm cursor-pointer"
+          className="flex items-center gap-1.5 sm:gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer whitespace-nowrap"
         >
-          {showAddModal ? 'View Memories' : 'Teach AI a Manual Lesson'}
+          <span className="hidden sm:inline">{showAddModal ? 'View Overrides' : 'Add Custom Rule'}</span>
+          <span className="sm:hidden">{showAddModal ? 'View' : 'Add'}</span>
           {!showAddModal && <Plus className="w-4 h-4" />}
         </button>
       </header>
 
       {/* Main Panel */}
-      <div className="flex-1 overflow-y-auto px-8 py-6">
+      <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-4 sm:py-6">
         {showAddModal ? (
           /* MANUAL TEACH FORM */
           <div className="max-w-xl mx-auto bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden animate-fadeIn">
             <div className="p-6 border-b border-slate-200 bg-slate-50">
               <h3 className="text-md font-display font-bold text-slate-800 flex items-center gap-2">
                 <Brain className="w-5 h-5 text-emerald-500" />
-                <span>Inject Custom Guideline (Manual Instruction)</span>
+                <span>Add Custom Instruction / Correction Rule</span>
               </h3>
-              <p className="text-xs text-slate-500 mt-1">Directly supplement the AI's technical rules. These guidelines will be embedded into future code search matching logic.</p>
+              <p className="text-xs text-slate-500 mt-1">Directly supplement the database standard rules. These guidelines will be embedded into future search matching logic.</p>
             </div>
 
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
@@ -102,7 +115,7 @@ export default function MemoryBank({ memories, onToggleMemory, onDeleteMemory, o
                   placeholder="e.g., corridor width, residential SBC 801, exit path high-rise"
                   className="w-full border border-slate-300 rounded-lg p-2 bg-white text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                 />
-                <span className="text-3xs text-slate-400 mt-1 block">The AI will recall this memory whenever user questions contain these phrases.</span>
+                <span className="text-3xs text-slate-400 mt-1 block">The assistant will recall this rule whenever user questions contain these phrases.</span>
               </div>
 
               <div>
@@ -129,7 +142,7 @@ export default function MemoryBank({ memories, onToggleMemory, onDeleteMemory, o
                   type="submit"
                   className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors cursor-pointer"
                 >
-                  Reinforce AI Brain Now
+                  Save & Enforce Rule Now
                 </button>
               </div>
             </form>
@@ -154,9 +167,9 @@ export default function MemoryBank({ memories, onToggleMemory, onDeleteMemory, o
                   <Activity className="w-6 h-6" />
                 </div>
                 <div>
-                  <span className="text-3xs text-slate-400 font-bold uppercase tracking-wider block">Cognitive Override Status</span>
+                  <span className="text-3xs text-slate-400 font-bold uppercase tracking-wider block">Active Override Status</span>
                   <span className="font-display font-semibold text-sm text-slate-800">
-                    {memories.filter(m => m.enabled).length} Active overrides in prompt
+                    {memories.filter(m => m.enabled).length} Active custom overrides
                   </span>
                 </div>
               </div>
@@ -166,7 +179,7 @@ export default function MemoryBank({ memories, onToggleMemory, onDeleteMemory, o
                   <Check className="w-6 h-6" />
                 </div>
                 <div>
-                  <span className="text-3xs text-slate-400 font-bold uppercase tracking-wider block">LLM Learning Accuracy</span>
+                  <span className="text-3xs text-slate-400 font-bold uppercase tracking-wider block">Context Refinement</span>
                   <span className="font-display font-extrabold text-lg text-slate-800">Adaptive (Dynamic Context)</span>
                 </div>
               </div>
@@ -176,14 +189,14 @@ export default function MemoryBank({ memories, onToggleMemory, onDeleteMemory, o
             <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-xl border border-blue-100 text-xs text-blue-800 leading-relaxed flex gap-3">
               <ShieldAlert className="w-5 h-5 text-blue-600 flex-shrink-0" />
               <div>
-                <strong className="font-semibold block mb-0.5">How Self-Learning Works in CivicCode AI</strong>
-                When you ask the AI a question, we run search match algorithms to fetch matching building codes. In addition, we retrieve active "Learned Memories" created from your custom lessons or thumbs-down feedback corrections. These custom rules are injected as prioritized context into the Gemini API query, guaranteeing that the AI adapts to your specifications over time!
+                <strong className="font-semibold block mb-0.5">How Adaptive Custom Rules Work</strong>
+                When you ask the assistant a question, we run search match algorithms to fetch matching building codes. In addition, we retrieve active "Custom Rules" created from your corrections or added regulations. These custom rules are injected as prioritized context into the query, guaranteeing that the assistant adapts to your specifications over time!
               </div>
             </div>
 
             {/* Memories catalog */}
             <div className="space-y-4">
-              <h3 className="font-display font-bold text-sm text-slate-800 uppercase tracking-wider">Memory Catalog</h3>
+              <h3 className="font-display font-bold text-sm text-slate-800 uppercase tracking-wider">Custom Rules & Corrections Catalog</h3>
 
               {memories.length > 0 ? (
                 <div className="grid grid-cols-1 gap-4">
@@ -198,7 +211,7 @@ export default function MemoryBank({ memories, onToggleMemory, onDeleteMemory, o
                       >
                         {/* Memory details */}
                         <div className="space-y-3 flex-1">
-                          <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-3 flex-wrap">
                             <span className={`px-2.5 py-0.5 rounded text-3xs font-mono font-bold uppercase border ${
                               mem.enabled 
                                 ? 'bg-emerald-50 text-emerald-700 border-emerald-100' 
@@ -207,6 +220,11 @@ export default function MemoryBank({ memories, onToggleMemory, onDeleteMemory, o
                               {mem.enabled ? 'Enabled' : 'Disabled'}
                             </span>
                             <h4 className="font-display font-bold text-slate-800">{mem.topic}</h4>
+                            {mem.author && (
+                              <span className="text-3xs text-blue-700 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded font-mono font-medium">
+                                Contributor: {mem.author} ({mem.authorEmail})
+                              </span>
+                            )}
                           </div>
 
                           <div className="space-y-1.5 text-xs">
@@ -216,7 +234,7 @@ export default function MemoryBank({ memories, onToggleMemory, onDeleteMemory, o
                             </p>
                             <div className="bg-slate-50/80 p-3 rounded-lg border border-slate-100 mt-2 relative overflow-hidden">
                               <span className="absolute right-2 top-1.5 text-3xs font-mono uppercase font-bold text-emerald-600/40 tracking-wider">Prioritized Instruction</span>
-                              <span className="font-semibold text-slate-700 uppercase text-3xs font-mono block mb-1">Learned Rule:</span>
+                              <span className="font-semibold text-slate-700 uppercase text-3xs font-mono block mb-1">Override Rule:</span>
                               <p className="text-slate-600 text-xs leading-relaxed italic">
                                 "{mem.correction}"
                               </p>
@@ -231,11 +249,11 @@ export default function MemoryBank({ memories, onToggleMemory, onDeleteMemory, o
                           <div className="flex items-center gap-4 text-3xs text-slate-400 font-mono">
                             <div className="flex items-center gap-1">
                               <Calendar className="w-3.5 h-3.5" />
-                              <span>Learned: {new Date(mem.createdAt).toLocaleDateString()}</span>
+                              <span>Registered: {new Date(mem.createdAt).toLocaleDateString()}</span>
                             </div>
                             <div className="flex items-center gap-1">
                               <Activity className="w-3.5 h-3.5" />
-                              <span>Prompt Recalls: {mem.useCount} times</span>
+                              <span>Recalled: {mem.useCount} times</span>
                             </div>
                           </div>
                         </div>
@@ -268,7 +286,7 @@ export default function MemoryBank({ memories, onToggleMemory, onDeleteMemory, o
                             }`}
                           >
                             <Sparkles className="w-3.5 h-3.5" />
-                            <span>{isReinforcedThis ? 'Reinforced!' : 'Reinforce AI'}</span>
+                            <span>{isReinforcedThis ? 'Reinforced!' : 'Reinforce Rule'}</span>
                           </button>
 
                           <button
@@ -286,8 +304,8 @@ export default function MemoryBank({ memories, onToggleMemory, onDeleteMemory, o
               ) : (
                 <div className="bg-white p-12 text-center rounded-xl border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-3">
                   <Brain className="w-10 h-10 text-slate-300" />
-                  <h4 className="font-display font-bold text-slate-800">No Custom Memories Acquired Yet</h4>
-                  <p className="text-xs text-slate-500 max-w-md">The AI's brain is running purely on the official standard catalog. Ask questions in the "AI Assistant" and provide feedback corrections to build its dynamic learned memory bank.</p>
+                  <h4 className="font-display font-bold text-slate-800">No Custom Overrides Registered Yet</h4>
+                  <p className="text-xs text-slate-500 max-w-md">The assistant is running purely on the baseline standards catalog. Ask questions in the Assistant chat and provide corrections or register custom sections to build your custom guidelines.</p>
                 </div>
               )}
             </div>

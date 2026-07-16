@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ChatMessage, CodeSection, LearnedMemory } from '../types';
 import { 
   Send, ThumbsUp, ThumbsDown, BookOpen, Brain, 
-  Sparkles, RotateCcw, AlertTriangle, CheckCircle, HelpCircle, ArrowRight 
+  Sparkles, RotateCcw, AlertTriangle, CheckCircle, HelpCircle, ArrowRight, Menu, X
 } from 'lucide-react';
 import Markdown from 'react-markdown';
 
@@ -14,6 +14,7 @@ interface AIAssistantProps {
   standards: CodeSection[];
   memories: LearnedMemory[];
   isQuerying: boolean;
+  onToggleSidebar?: () => void;
 }
 
 export default function AIAssistant({
@@ -23,10 +24,19 @@ export default function AIAssistant({
   onTeachAI,
   standards,
   memories,
-  isQuerying
+  isQuerying,
+  onToggleSidebar
 }: AIAssistantProps) {
   const [inputText, setInputText] = useState('');
   
+  // Right panel (Active Reference Insights) minimized state
+  const [rightPanelOpen, setRightPanelOpen] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return window.innerWidth >= 1024; // Open by default on desktop lg+
+    }
+    return false;
+  });
+
   // Feedback / Teaching Dialog State
   const [teachingMessageId, setTeachingMessageId] = useState<string | null>(null);
   const [teachTopic, setTeachTopic] = useState('');
@@ -98,40 +108,107 @@ export default function AIAssistant({
   const matchedMemories = lastAiMessage?.matchedMemories || [];
 
   return (
-    <div className="flex-1 flex overflow-hidden bg-slate-50">
+    <div className="flex-1 flex overflow-hidden bg-slate-50 relative">
       {/* LEFT PANEL: CHAT INTERFACE */}
       <div className="flex-1 flex flex-col overflow-hidden border-r border-slate-200">
         {/* Chat Header */}
-        <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
+        <header className="bg-white border-b border-slate-200 px-4 sm:px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-2 sm:gap-3">
+            {onToggleSidebar && (
+              <button
+                onClick={onToggleSidebar}
+                className="p-2 -ml-2 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
+                title="Toggle Sidebar"
+              >
+                <Menu className="w-5 h-5" />
+              </button>
+            )}
+            <div className="p-2 bg-blue-50 text-blue-600 rounded-lg hidden xs:block">
               <Sparkles className="w-5 h-5 animate-pulse" />
             </div>
             <div>
-              <h3 className="text-sm font-display font-bold text-slate-800">Adaptive Egress & Plumbing AI</h3>
+              <h3 className="text-sm font-display font-bold text-slate-800 leading-tight">Adaptive Egress & Plumbing Assistant</h3>
               <div className="flex items-center gap-2 mt-0.5">
                 <span className="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
-                <p className="text-xs text-slate-500 font-mono">Gemini-3.5-Flash Active • Self-Learning Enabled</p>
+                <p className="text-2xs sm:text-xs text-slate-500 font-mono">Assistant Connected • Overrides Active</p>
               </div>
             </div>
           </div>
+
+          {/* Toggle References Pane Button */}
+          <button
+            onClick={() => setRightPanelOpen(!rightPanelOpen)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all border cursor-pointer ${
+              rightPanelOpen 
+                ? 'bg-blue-50 border-blue-200 text-blue-700' 
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+            }`}
+            title={rightPanelOpen ? "Hide Reference Panel" : "Show Reference Panel"}
+          >
+            <BookOpen className="w-4 h-4" />
+            <span className="hidden md:inline">{rightPanelOpen ? "Hide Info" : "Show Info"}</span>
+            {(matchedCodes.length > 0 || matchedMemories.length > 0) && (
+              <span className="px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-4xs font-bold leading-none font-mono">
+                {matchedCodes.length + matchedMemories.length}
+              </span>
+            )}
+          </button>
         </header>
 
         {/* Chat History Container */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {chatHistory.length === 0 ? (
-            /* Blank state: template suggestions */
-            <div className="max-w-2xl mx-auto py-8 text-center space-y-6">
-              <div className="flex flex-col items-center gap-3">
-                <div className="p-4 bg-blue-100/50 rounded-2xl text-blue-600">
-                  <Brain className="w-10 h-10" />
+            /* Blank state: guide + template suggestions */
+            <div className="max-w-2xl mx-auto py-4 space-y-6">
+              {/* Getting Started Guide */}
+              <div className="bg-gradient-to-br from-slate-900 to-slate-950 text-slate-100 rounded-2xl p-6 border border-slate-800/80 shadow-md relative overflow-hidden">
+                <div className="absolute right-0 bottom-0 opacity-10 transform translate-x-1/4 translate-y-1/4 pointer-events-none">
+                  <BookOpen className="w-64 h-64 text-white" />
                 </div>
-                <h4 className="font-display font-bold text-lg text-slate-800 mt-2">Consult Your Codes Database</h4>
-                <p className="text-xs text-slate-500 max-w-md">Ask any technical question. The AI will look up the relevant specifications, factor in any previously learned corrections, and answer accurately.</p>
+                
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="p-2 bg-blue-600 rounded-lg text-white">
+                    <BookOpen className="w-5 h-5" />
+                  </div>
+                  <h4 className="font-display font-bold text-sm text-white">How to Upload & Register Building Standards</h4>
+                </div>
+
+                <p className="text-xs text-slate-300 leading-relaxed mb-4">
+                  To teach the assistant custom regional codes, fire safety guidelines, or plumbing regulations:
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                  <div className="p-3 bg-slate-900/60 border border-slate-800/50 rounded-xl space-y-1">
+                    <div className="font-mono text-blue-400 font-bold">STEP 01</div>
+                    <div className="font-bold text-white">Go to Database</div>
+                    <p className="text-slate-400 text-3xs leading-normal">
+                      Click the <strong className="text-slate-200">Standards Database</strong> tab in the left sidebar.
+                    </p>
+                  </div>
+                  <div className="p-3 bg-slate-900/60 border border-slate-800/50 rounded-xl space-y-1">
+                    <div className="font-mono text-blue-400 font-bold">STEP 02</div>
+                    <div className="font-bold text-white">Add Code Section</div>
+                    <p className="text-slate-400 text-3xs leading-normal">
+                      Click <strong className="text-slate-200">Add New Code Section</strong>. Paste regulation text from any PDF or document.
+                    </p>
+                  </div>
+                  <div className="p-3 bg-slate-900/60 border border-slate-800/50 rounded-xl space-y-1">
+                    <div className="font-mono text-blue-400 font-bold">STEP 03</div>
+                    <div className="font-bold text-white">Ask Assistant</div>
+                    <p className="text-slate-400 text-3xs leading-normal">
+                      Ask standard engineering questions. The system auto-retrieves and cites your custom rules!
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="text-center space-y-2 pt-2">
+                <h4 className="font-display font-bold text-xs text-slate-800">Or Select a Sample Engineering Query</h4>
+                <p className="text-3xs text-slate-500 max-w-md mx-auto">Click any scenario below to evaluate how the assistant queries database context and applies active learning.</p>
               </div>
 
               {/* Suggestions Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {suggestions.map((s, idx) => (
                   <button
                     key={idx}
@@ -171,11 +248,11 @@ export default function AIAssistant({
                           <div className="flex items-center gap-1.5 justify-between w-full">
                             <span className="text-3xs font-mono font-bold tracking-wider uppercase text-slate-400 flex items-center gap-1">
                               <Sparkles className="w-3 h-3 text-blue-500 animate-pulse" />
-                              CivicCode AI Assistant
+                              CivicCode Assistant
                             </span>
                             {msg.matchedMemories && msg.matchedMemories.length > 0 && (
                               <span className="text-3xs font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-100 font-mono animate-pulse">
-                                Applied Learned Memory ({msg.matchedMemories.length})
+                                Applied Custom Override ({msg.matchedMemories.length})
                               </span>
                             )}
                           </div>
@@ -199,7 +276,7 @@ export default function AIAssistant({
                           </span>
 
                           <div className="flex items-center gap-2">
-                            <span className="text-3xs text-slate-400 font-mono font-bold uppercase mr-1">Self-Learning Feedback:</span>
+                            <span className="text-3xs text-slate-400 font-mono font-bold uppercase mr-1">Feedback:</span>
                             <button
                               onClick={() => onRateResponse(msg.id, 'thumbs_up')}
                               className={`p-1 rounded hover:bg-slate-100 transition-colors cursor-pointer ${
@@ -228,7 +305,7 @@ export default function AIAssistant({
                               className="text-3xs text-blue-600 bg-blue-50 hover:bg-blue-100 border border-blue-100 px-2 py-0.5 rounded-md font-semibold font-mono flex items-center gap-1 cursor-pointer"
                             >
                               <Brain className="w-2.5 h-2.5" />
-                              Teach Override
+                              Add Custom Rule
                             </button>
                           </div>
                         </div>
@@ -244,7 +321,7 @@ export default function AIAssistant({
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Brain className="w-4 h-4 text-emerald-600 animate-pulse" />
-                      <h5 className="text-xs font-bold text-emerald-900 font-display">Provide Custom Correction (Self-Learning Module)</h5>
+                      <h5 className="text-xs font-bold text-emerald-900 font-display">Provide Custom Correction & Custom Rules</h5>
                     </div>
                     <button 
                       onClick={() => setTeachingMessageId(null)}
@@ -257,12 +334,12 @@ export default function AIAssistant({
                   {teachSuccessMsg ? (
                     <div className="p-3 bg-emerald-100/50 border border-emerald-300 rounded-lg text-emerald-900 text-xs flex items-center gap-2 font-medium">
                       <CheckCircle className="w-4 h-4 text-emerald-600" />
-                      Lesson successfully saved in AI memory bank! This will shape future answers.
+                      Custom rule successfully saved! This will shape future answers.
                     </div>
                   ) : (
                     <form onSubmit={handleTeachSubmit} className="space-y-3">
                       <p className="text-3xs text-emerald-800">
-                        Teach CivicCode AI a custom rule or correct an error. When a user asks about this topic again, the AI retrieves this instruction and overrides standard specs!
+                        Provide a custom override or correct an error. When a user asks about this topic again, the assistant retrieves this instruction and overrides baseline specifications.
                       </p>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div>
@@ -293,7 +370,7 @@ export default function AIAssistant({
                           type="submit"
                           className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-colors cursor-pointer"
                         >
-                          Commit to AI Brain
+                          Save Custom Rule
                         </button>
                       </div>
                     </form>
@@ -347,63 +424,88 @@ export default function AIAssistant({
         </div>
       </div>
 
+      {/* Backdrop overlay on mobile when right panel is open */}
+      {rightPanelOpen && (
+        <div 
+          className="fixed inset-0 bg-slate-950/20 backdrop-blur-xs z-30 lg:hidden cursor-pointer" 
+          onClick={() => setRightPanelOpen(false)}
+        />
+      )}
+
       {/* RIGHT PANEL: CONTEXT DRAWERS & SIDEBAR INFO */}
-      <div className="w-80 bg-slate-50 overflow-y-auto p-5 flex flex-col gap-5 border-l border-slate-200">
-        <div>
-          <h4 className="text-3xs font-bold text-slate-400 uppercase font-mono tracking-wider">Active Retrieval Insights</h4>
-          <p className="text-3xs text-slate-500">Live indicators showing exactly what context has been retrieved and analyzed by the LLM during the last prompt.</p>
-        </div>
-
-        {/* Section 1: Applied Learned Memories */}
-        <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 bg-emerald-100 rounded-md text-emerald-600">
-              <Brain className="w-4 h-4" />
+      <div 
+        className={`fixed lg:static inset-y-0 right-0 z-40 bg-slate-50 overflow-y-auto flex flex-col transition-all duration-300 border-slate-200 ${
+          rightPanelOpen 
+            ? 'translate-x-0 w-80 p-5 opacity-100 border-l' 
+            : 'translate-x-full lg:translate-x-0 lg:w-0 lg:p-0 lg:opacity-0 lg:border-l-0 overflow-hidden'
+        }`}
+      >
+        <div className="min-w-[280px] flex flex-col gap-5 flex-1">
+          <div className="flex items-center justify-between">
+            <div>
+              <h4 className="text-3xs font-bold text-slate-400 uppercase font-mono tracking-wider">Active Reference Insights</h4>
+              <p className="text-3xs text-slate-500">Live indicators showing referenced documents and overrides applied to match this conversation's context.</p>
             </div>
-            <span className="text-xs font-bold text-slate-800 font-display">Matched Lessons</span>
+            <button
+              onClick={() => setRightPanelOpen(false)}
+              className="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-150 transition-colors cursor-pointer"
+              title="Hide Info"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
-          {matchedMemories.length > 0 ? (
-            <div className="space-y-2">
-              {matchedMemories.map((mem) => (
-                <div key={mem.id} className="p-2.5 bg-emerald-50/50 border border-emerald-100 rounded-lg text-3xs text-slate-600 leading-relaxed">
-                  <div className="font-semibold text-emerald-900 mb-0.5">{mem.topic}</div>
-                  <p className="italic">"Override: {mem.correction}"</p>
-                </div>
-              ))}
+          {/* Section 1: Applied Learned Memories */}
+          <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+            <div className="flex items-center gap-2">
+              <div className="p-1.5 bg-emerald-100 rounded-md text-emerald-600">
+                <Brain className="w-4 h-4" />
+              </div>
+              <span className="text-xs font-bold text-slate-800 font-display">Matched Lessons</span>
             </div>
-          ) : (
-            <p className="text-3xs text-slate-400 italic">No custom user overrides applied during the last turn. Prompt used purely standard references.</p>
-          )}
-        </div>
 
-        {/* Section 2: Referenced Building Codes */}
-        <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-3 flex-1 flex flex-col">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 bg-blue-100 rounded-md text-blue-600">
-              <BookOpen className="w-4 h-4" />
-            </div>
-            <span className="text-xs font-bold text-slate-800 font-display">Retrieved Code Sections</span>
-          </div>
-
-          {matchedCodes.length > 0 ? (
-            <div className="space-y-2 overflow-y-auto max-h-[300px] flex-1">
-              {matchedCodes.map((sec) => (
-                <div key={sec.id} className="p-2.5 bg-blue-50/30 border border-blue-100 rounded-lg text-3xs space-y-1">
-                  <div className="font-semibold text-blue-900 flex justify-between">
-                    <span>{sec.number}</span>
-                    <span className="text-4xs text-slate-400 font-normal uppercase">{sec.category}</span>
+            {matchedMemories.length > 0 ? (
+              <div className="space-y-2">
+                {matchedMemories.map((mem) => (
+                  <div key={mem.id} className="p-2.5 bg-emerald-50/50 border border-emerald-100 rounded-lg text-3xs text-slate-600 leading-relaxed">
+                    <div className="font-semibold text-emerald-900 mb-0.5">{mem.topic}</div>
+                    <p className="italic">"Override: {mem.correction}"</p>
                   </div>
-                  <div className="font-bold text-slate-700 leading-tight">{sec.title}</div>
-                  <p className="text-slate-500 line-clamp-3">{sec.content}</p>
-                </div>
-              ))}
+                ))}
+              </div>
+            ) : (
+              <p className="text-3xs text-slate-400 italic">No custom user overrides applied during the last turn. Prompt used purely standard references.</p>
+            )}
+          </div>
+
+          {/* Section 2: Referenced Building Codes */}
+          <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-3 flex-1 flex flex-col">
+            <div className="flex items-center gap-2">
+              <div className="p-1.5 bg-blue-100 rounded-md text-blue-600">
+                <BookOpen className="w-4 h-4" />
+              </div>
+              <span className="text-xs font-bold text-slate-800 font-display">Retrieved Code Sections</span>
             </div>
-          ) : (
-            <p className="text-3xs text-slate-400 italic flex-1 flex items-center justify-center text-center">
-              No code sections loaded in context. Ask a question to automatically retrieve the closest standard specifications.
-            </p>
-          )}
+
+            {matchedCodes.length > 0 ? (
+              <div className="space-y-2 overflow-y-auto max-h-[300px] flex-1">
+                {matchedCodes.map((sec) => (
+                  <div key={sec.id} className="p-2.5 bg-blue-50/30 border border-blue-100 rounded-lg text-3xs space-y-1">
+                    <div className="font-semibold text-blue-900 flex justify-between">
+                      <span>{sec.number}</span>
+                      <span className="text-4xs text-slate-400 font-normal uppercase">{sec.category}</span>
+                    </div>
+                    <div className="font-bold text-slate-700 leading-tight">{sec.title}</div>
+                    <p className="text-slate-500 line-clamp-3">{sec.content}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-3xs text-slate-400 italic flex-1 flex items-center justify-center text-center">
+                No code sections loaded in context. Ask a question to automatically retrieve the closest standard specifications.
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </div>

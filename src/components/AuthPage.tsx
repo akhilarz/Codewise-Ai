@@ -95,9 +95,9 @@ export default function AuthPage({ onAuthSuccess, initialMode = 'login' }: AuthP
           <BookOpen className="w-8 h-8" />
         </div>
         <h1 className="text-2xl font-bold font-display text-white tracking-tight">
-          CODEWISE <span className="text-[#3182CE]">AI</span>
+          CodeWise <span className="text-[#3182CE]">AI</span>
         </h1>
-        <p className="text-xs text-slate-400 mt-1 max-w-sm">Professional Building Codes, MEP, and Fire Safety Compliance Platform</p>
+        <p className="text-xs text-slate-400 mt-1 max-w-sm">Building code research workspace</p>
       </div>
 
       {/* Auth Card */}
@@ -105,9 +105,9 @@ export default function AuthPage({ onAuthSuccess, initialMode = 'login' }: AuthP
         <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-blue-500 via-[#3182CE] to-emerald-400" />
         
         <h2 className="text-lg font-bold font-display text-white mb-2 text-center">
-          {mode === 'login' && 'MEMBER SIGN IN'}
-          {mode === 'signup' && 'REGISTER NEW PROFILE'}
-          {mode === 'forgot' && 'PASSWORD RECOVERY'}
+          {mode === 'login' && 'Sign in'}
+          {mode === 'signup' && 'Create an account'}
+          {mode === 'forgot' && 'Reset password'}
         </h2>
         
         <p className="text-2xs text-slate-400 text-center mb-6">

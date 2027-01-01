@@ -1,61 +1,100 @@
-import React from 'react';
-import { ArrowRight, ArrowUpRight, BookOpen, Layers3, MessageSquare, MoveUpRight } from 'lucide-react';
+import React, {useState} from 'react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Crosshair, FileText, Layers3, MoveUpRight } from 'lucide-react';
 import './public.css';
 
-interface Props {
-  onGetStarted: (mode: 'login' | 'signup') => void;
-  onContinueAsGuest: () => void;
+interface Props { onGetStarted:(mode:'login'|'signup')=>void; onContinueAsGuest:()=>void }
+const disciplines = [
+  {name:'Building',code:'SBC / IBC',description:'Occupancy, routes and building context.',level:3},
+  {name:'Fire safety',code:'NFPA 101',description:'Means of egress and fire protection research.',level:4},
+  {name:'Plumbing',code:'IPC / UPC',description:'Fixture counts and plumbing provisions.',level:1},
+  {name:'Electrical',code:'SBC 401',description:'Electrical installation references.',level:2}
+];
+
+/* An original axonometric study. Coordinates are projected from a simple 3D plan. */
+function BuildingStudy({active}:{active:number}) {
+  const project=(x:number,y:number,z:number)=>[290+(x-y)*.86, 352+(x+y)*.36-z*1.05];
+  const pts=(points:number[][])=>points.map(([x,y,z])=>project(x,y,z).join(',')).join(' ');
+  const line=(a:number[],b:number[],key:string,cls='study-line')=>{
+    const [x1,y1]=project(a[0],a[1],a[2]),[x2,y2]=project(b[0],b[1],b[2]);
+    return <line key={key} x1={x1} y1={y1} x2={x2} y2={y2} className={cls}/>;
+  };
+  const layers=[0,1,2,3,4];
+  const zAt=(n:number)=>n*49+(n>=active?12:0);
+  return <svg className="building-study" viewBox="0 0 620 465" role="img" aria-label={'Axonometric building study with '+disciplines.find(d=>d.level===active)?.name+' layer highlighted'}>
+    <defs>
+      <pattern id="study-grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#38423e" strokeWidth=".65"/></pattern>
+      <pattern id="study-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V5" stroke="#a8b4a1" strokeWidth="1"/></pattern>
+    </defs>
+    <rect width="620" height="465" fill="url(#study-grid)" opacity=".7"/>
+    <g className="study-guides">
+      {[[0,0],[180,0],[180,130],[0,130]].map(([x,y],i)=>line([x,y,-14],[x,y,225],'guide'+i,'guide-line'))}
+      {line([-22,0,-12],[205,0,-12],'dimx','guide-line')}
+      {line([180,-20,-12],[180,155,-12],'dimy','guide-line')}
+    </g>
+    <polygon points={pts([[-16,-16,-10],[198,-16,-10],[198,148,-10],[-16,148,-10]])} fill="#242e2a" stroke="#647168"/>
+    {layers.map(n=>{
+      const z=zAt(n),on=n===active;
+      return <g key={n} className={'study-floor '+(on?'selected-floor':'')} >
+        <polygon points={pts([[0,0,z],[180,0,z],[180,130,z],[0,130,z]])} fill={on?'#c4e45b':'#34413a'} fillOpacity={on?'.87':'.78'} stroke={on?'#d7f779':'#89968a'} strokeWidth={on?'2':'1.3'}/>
+        <polygon points={pts([[0,130,z],[180,130,z],[180,130,z-4],[0,130,z-4]])} fill={on?'#758e28':'#26332d'} stroke={on?'#b6d94d':'#647168'}/>
+        <polygon points={pts([[180,0,z],[180,130,z],[180,130,z-4],[180,0,z-4]])} fill={on?'#839d30':'#26332d'} stroke={on?'#b6d94d':'#647168'}/>
+        {[30,60,90,120,150].map(x=>line([x,0,z],[x,130,z],'x'+x,on?'selected-line':'study-line'))}
+        {[26,52,78,104].map(y=>line([0,y,z],[180,y,z],'y'+y,on?'selected-line':'study-line'))}
+        <polygon points={pts([[65,40,z+1],[104,40,z+1],[104,89,z+1],[65,89,z+1]])} fill={on?'#8ca931':'url(#study-hatch)'} stroke={on?'#536a14':'#a1ad9e'} strokeWidth="1.5"/>
+        {[48,57,66,75,84].map(y=>line([69,y,z+2],[100,y,z+2],'step'+y,on?'selected-line':'study-line'))}
+      </g>
+    })}
+    <g className="study-annotations">
+      <path d="M467 112h43l30-26h49" fill="none" stroke="#c4e45b" strokeWidth="1.2"/>
+      <circle cx="467" cy="112" r="3" fill="#c4e45b"/>
+      <text x="588" y="78" textAnchor="end" fill="#c4e45b">SECTION STUDY</text>
+      <text x="588" y="101" textAnchor="end" fill="#9eab9d">AXONOMETRIC</text>
+      <path d="M88 335h-30v-33" fill="none" stroke="#89968a"/>
+      <text x="26" y="355" fill="#9eab9d">PLAN / A</text>
+      <text x="26" y="370" fill="#9eab9d">NTS</text>
+    </g>
+  </svg>;
 }
 
-export default function LandingPage({onGetStarted, onContinueAsGuest}: Props) {
-  return <div className="public-site">
-    <header className="public-header">
-      <div className="public-nav">
-        <a className="wordmark" href="/" aria-label="CodeWise home"><span className="brand-mark"><Layers3 size={21}/></span>CodeWise<span className="brand-ai">AI</span></a>
-        <nav aria-label="Main navigation"><a href="/guides/">Study guides</a><a href="#how-it-works">How it works</a></nav>
-        <div className="nav-actions"><button className="text-action" onClick={()=>onGetStarted('login')}>Sign in</button><button className="primary-action" onClick={onContinueAsGuest}>Open workspace <ArrowRight size={16}/></button></div>
-      </div>
+export default function LandingPage({onGetStarted,onContinueAsGuest}:Props) {
+  const [active,setActive]=useState(3);
+  const current=disciplines.find(d=>d.level===active)!;
+  return <div className="atlas-site">
+    <header className="atlas-header">
+      <a className="atlas-brand" href="/" aria-label="CodeWise home"><span className="atlas-symbol"><Layers3 size={22}/></span><span>CodeWise<span className="atlas-ai"> AI</span></span></a>
+      <nav aria-label="Main navigation"><a href="#disciplines">Disciplines</a><a href="/guides/">Field guides</a></nav>
+      <div className="atlas-nav-actions"><button className="atlas-signin" onClick={()=>onGetStarted('login')}>Sign in</button><button className="atlas-cta" onClick={onContinueAsGuest}>Enter workspace <ArrowUpRight size={17}/></button></div>
     </header>
-    <main className="public-main">
-      <section className="hero-layout">
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="eyebrow-line"/> ENGINEERING REFERENCE</div>
-          <h1>Building codes,<br/><em>in context.</em></h1>
-          <p>Explore standards, organize research and prepare better questions for your next building-code review.</p>
-          <div className="hero-actions"><button className="primary-action" onClick={onContinueAsGuest}>Open workspace <ArrowRight size={17}/></button><a className="secondary-action" href="/guides/">Browse study guides <ArrowUpRight size={16}/></a></div>
-          <div className="hero-caption">A research workspace for building professionals</div>
+    <main>
+      <section className="atlas-hero">
+        <div className="atlas-copy">
+          <div className="atlas-index"><span className="signal-dot"/> CODEWISE / RESEARCH SYSTEM</div>
+          <h1>Read the<br/><span>building.</span></h1>
+          <p>Navigate building standards through a dedicated research workspace for the built environment.</p>
+          <button className="atlas-cta atlas-main-cta" onClick={onContinueAsGuest}>Open research workspace <ArrowRight size={18}/></button>
+          <a className="atlas-guide-link" href="/guides/">Explore field guides <MoveUpRight size={16}/></a>
         </div>
-        <div className="drawing" aria-label="Architectural line drawing of a building section" role="img">
-          <svg viewBox="0 0 480 390" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#b8c9cd" strokeWidth=".65"/></pattern></defs>
-            <rect width="480" height="390" fill="url(#grid)"/>
-            <g stroke="#365b67" strokeWidth="1.4" strokeLinejoin="round">
-              <path d="M70 288 242 334 412 256 239 215Z" fill="#e1eceb"/>
-              <path d="M104 265V120L238 78 365 110V237L238 295Z" fill="#f2f6f2"/>
-              <path d="M104 120 238 151 365 110 238 78Z" fill="#d6e5e3"/>
-              <path d="M238 151V295M104 153 238 187 365 145M104 190 238 224 365 182M104 227 238 261 365 219"/>
-              <path d="M121 124V269M151 132V277M181 139V284M211 146V291M259 144V285M289 134V272M319 125V258M348 115V245" strokeWidth="1"/>
-              <path d="M104 265 238 299 365 240M104 120 238 151 365 110" strokeWidth="2.4"/>
-              <path d="M112 113 238 74 356 103 238 142Z" fill="#e6efec"/>
-              <path d="M135 107 238 77 331 100 238 130Z" strokeWidth=".9"/>
-            </g>
-            <g stroke="#72949b" strokeWidth=".8" strokeDasharray="4 4"><path d="M70 110V294M393 94V253M87 302 245 346M246 346 428 261"/></g>
-            <g fill="#456773" fontFamily="monospace" fontSize="9"><text x="30" y="204" transform="rotate(-90 30 204)">SECTION A—A</text><text x="297" y="341">FIG. 01</text><text x="297" y="355">BUILDING STUDY</text></g>
-            <g stroke="#365b67"><path d="M25 24h16m-8-8v16M438 24h16m-8-8v16"/></g>
-          </svg>
-          <div className="drawing-label"><span>FIGURE 01</span><span>Architectural study</span></div>
+        <div className="atlas-visual" id="disciplines">
+          <div className="visual-top"><span><Crosshair size={15}/> BUILDING STUDY</span><span>FIG. 01 / CW</span></div>
+          <BuildingStudy active={active}/>
+          <div className="visual-bottom"><span className="signal-dot"/> <span>Selected layer</span><strong>{current.name}</strong></div>
         </div>
       </section>
-      <section id="how-it-works" className="public-section">
-        <div className="section-heading"><div><div className="eyebrow">WORKSPACE</div><h2>Research with a clear process</h2></div></div>
-        <div className="feature-grid">
-          <div><BookOpen/><h3>Browse standards</h3><p>Explore the available reference entries and filter by discipline or standard.</p></div>
-          <div><MessageSquare/><h3>Ask a question</h3><p>Describe the project context and use the assistant to organize a preliminary inquiry.</p></div>
-          <div><MoveUpRight/><h3>Verify the source</h3><p>Check the adopted edition and local amendments before making a project decision.</p></div>
+      <section className="discipline-console" aria-label="Explore disciplines">
+        <div className="console-heading"><ArrowDownRight size={20}/><span>Explore the layers</span></div>
+        <div className="console-tabs" role="group" aria-label="Building discipline">
+          {disciplines.map(d=><button key={d.level} aria-pressed={active===d.level} onClick={()=>setActive(d.level)}><small>{d.code}</small><strong>{d.name}</strong></button>)}
         </div>
       </section>
-      <section className="guide-banner"><div><div className="eyebrow">PUBLIC LIBRARY</div><h2>Building code study guides</h2><p>Practical notes on code editions, egress documentation and fixture counts.</p></div><a className="secondary-action" href="/guides/">Explore guides <ArrowRight size={16}/></a></section>
+      <section className="atlas-reading">
+        <div><div className="atlas-index"><FileText size={15}/> PUBLIC LIBRARY</div><h2>Field guides</h2><p>Practical reading for a more traceable code review.</p></div>
+        <div className="reading-links">
+          <a href="/guides/editions.html"><span>01</span> Identify the applicable code edition <ArrowUpRight size={18}/></a>
+          <a href="/guides/egress.html"><span>02</span> Document an egress width review <ArrowUpRight size={18}/></a>
+          <a href="/guides/fixtures.html"><span>03</span> Prepare a plumbing fixture count <ArrowUpRight size={18}/></a>
+        </div>
+      </section>
     </main>
-    <footer className="public-footer"><span>CodeWise AI</span><span>Educational research support · Verify requirements with the relevant authority.</span><span><a href="/guides/">Study guides</a> · <a href="/privacy.html">Privacy</a></span></footer>
+    <footer className="atlas-footer"><span>CodeWise AI</span><span>Research support for building professionals</span><a href="/privacy.html">Privacy</a></footer>
   </div>;
 }

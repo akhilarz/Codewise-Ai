@@ -98,21 +98,6 @@ export default function SaaSDashboard({ userProfile, onRefreshProfile, onNavigat
     }
   };
 
-  const dailyLimit = 20;
-  const currentUsage = userProfile?.dailyUsage || 0;
-  const percentage = Math.min(100, Math.round((currentUsage / dailyLimit) * 100));
-
-  // Simulated metrics over last week
-  const usageHistory = [
-    { day: 'Mon', count: 12 },
-    { day: 'Tue', count: 18 },
-    { day: 'Wed', count: 6 },
-    { day: 'Thu', count: 15 },
-    { day: 'Fri', count: 9 },
-    { day: 'Sat', count: 3 },
-    { day: 'Sun', count: currentUsage }
-  ];
-
   return (
     <div id="saas-dashboard-root" className="flex-1 flex flex-col overflow-hidden bg-slate-50 font-mono">
       {/* Header */}
@@ -122,7 +107,7 @@ export default function SaaSDashboard({ userProfile, onRefreshProfile, onNavigat
             <Settings className="w-5 h-5 text-[#2B6CB0]" />
             <span>Workspace dashboard</span>
           </h2>
-          <p className="text-2xs sm:text-xs text-slate-500">View your activity, plan and profile settings.</p>
+          <p className="text-2xs sm:text-xs text-slate-500">View your activity and profile settings.</p>
         </div>
       </header>
 
@@ -136,7 +121,7 @@ export default function SaaSDashboard({ userProfile, onRefreshProfile, onNavigat
               <User className="w-8 h-8 text-[#4299E1]" />
             </div>
             <div>
-              <h3 className="font-bold text-base text-white">{userProfile?.name || 'Auditor Specialist'}</h3>
+              <h3 className="font-bold text-base text-white">{userProfile?.name || 'Guest workspace'}</h3>
               <p className="text-2xs text-slate-400 mt-1">{userProfile?.email}</p>
               <div className="flex items-center gap-2 mt-2">
                 <span className={`inline-block text-[9px] font-bold px-2 py-0.5 rounded border ${
@@ -146,7 +131,7 @@ export default function SaaSDashboard({ userProfile, onRefreshProfile, onNavigat
                       ? 'bg-blue-950/40 text-blue-300 border-blue-900'
                       : 'bg-emerald-950/40 text-emerald-300 border-emerald-900'
                 }`}>
-                  {userProfile?.plan?.toUpperCase() || 'FREE'} PLAN
+                  WORKSPACE
                 </span>
                 <span className="text-[10px] text-slate-400">Created {userProfile?.createdAt ? new Date(userProfile.createdAt).toLocaleDateString() : 'recently'}</span>
               </div>
@@ -159,7 +144,7 @@ export default function SaaSDashboard({ userProfile, onRefreshProfile, onNavigat
               className="bg-[#2B6CB0] hover:bg-[#3182CE] text-white text-xs font-bold px-4 py-2.5 rounded transition-all cursor-pointer flex items-center gap-1.5"
             >
               <Zap className="w-3.5 h-3.5" />
-              <span>LAUNCH CHAT</span>
+              <span>Open assistant</span>
             </button>
           </div>
         </div>
@@ -186,111 +171,35 @@ export default function SaaSDashboard({ userProfile, onRefreshProfile, onNavigat
             className={`pb-3 border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${activeSubTab === 'metrics' ? 'border-[#2B6CB0] text-slate-900' : 'border-transparent hover:text-slate-800'}`}
           >
             <BarChart3 className="w-4 h-4" />
-            <span>USAGE & QUOTA METRICS</span>
+            <span>Activity</span>
           </button>
           <button 
             onClick={() => { setActiveSubTab('profile'); setError(null); setSuccess(null); }}
             className={`pb-3 border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${activeSubTab === 'profile' ? 'border-[#2B6CB0] text-slate-900' : 'border-transparent hover:text-slate-800'}`}
           >
             <User className="w-4 h-4" />
-            <span>ACCOUNT SECURITY</span>
+            <span>Profile</span>
           </button>
           <button 
             onClick={() => { setActiveSubTab('preferences'); setError(null); setSuccess(null); }}
             className={`pb-3 border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${activeSubTab === 'preferences' ? 'border-[#2B6CB0] text-slate-900' : 'border-transparent hover:text-slate-800'}`}
           >
             <Bell className="w-4 h-4" />
-            <span>SYSTEM PREFERENCES</span>
+            <span>Preferences</span>
           </button>
         </div>
 
-        {/* Tab 1 Content: Metrics & Limits */}
         {activeSubTab === 'metrics' && (
-          <div className="space-y-6 animate-fadeIn">
-            {/* Usage cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              
-              {/* Daily Quota Tracking */}
-              <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
-                <div>
-                  <div className="flex justify-between items-center mb-3">
-                    <span className="text-xs font-bold text-slate-400 uppercase tracking-wide">Daily Prompt Quota</span>
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#112240]/10 text-[#2B6CB0] border border-[#2B6CB0]/20">
-                      {userProfile?.plan === 'Free' ? 'FREE TIER' : 'UNLIMITED'}
-                    </span>
-                  </div>
-                  
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-3xl font-extrabold text-slate-900">{currentUsage}</span>
-                    <span className="text-xs text-slate-500">/ {userProfile?.plan === 'Free' ? '20' : '∞'} queries sent today</span>
-                  </div>
-
-                  {userProfile?.plan === 'Free' && (
-                    <div className="mt-4">
-                      <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-1.5">
-                        <div 
-                          className="bg-[#2B6CB0] h-full rounded-full transition-all duration-300" 
-                          style={{ width: `${percentage}%` }}
-                        />
-                      </div>
-                      <div className="flex justify-between text-[10px] text-slate-400">
-                        <span>{percentage}% Quota consumed</span>
-                        <span>{20 - currentUsage} Left today</span>
-                      </div>
-                    </div>
-                  )}
-
-                  {userProfile?.plan !== 'Free' && (
-                    <p className="text-2xs text-emerald-600 mt-4 leading-normal flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
-                      <span>Enjoy unlimited AI audits and deep standard checks under {userProfile?.plan} Plan!</span>
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* General Lifetime Statistics */}
-              <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
-                <div>
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wide block mb-3">Lifetime Workspace Audits</span>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-3xl font-extrabold text-slate-900">{userProfile?.totalRequests || 0}</span>
-                    <span className="text-xs text-slate-500">compliant checks processed</span>
-                  </div>
-                  <p className="text-2xs text-slate-400 mt-4 leading-relaxed">
-                    This counter tracks the sum of your model evaluations across MEP calculation, 
-                    egress width comparisons, and structural inspections since account provisioning.
-                  </p>
-                </div>
-              </div>
-
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">Today’s requests</span>
+              <div className="text-3xl font-bold text-slate-900 mt-3">{userProfile?.dailyUsage || 0}</div>
+              <p className="text-xs text-slate-500 mt-3">Recorded for your account. Guest activity is not saved.</p>
             </div>
-
-            {/* Custom styled CSS Bar Chart */}
-            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-              <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">Weekly Activity (API Requests)</h4>
-              <div className="flex items-end justify-between h-40 pt-4 px-2 font-sans">
-                {usageHistory.map((item, idx) => {
-                  const maxVal = Math.max(...usageHistory.map(h => h.count), 1);
-                  const barHeight = Math.max(5, Math.round((item.count / maxVal) * 100));
-                  return (
-                    <div key={idx} className="flex flex-col items-center gap-2 flex-1 group">
-                      <div className="relative w-full flex justify-center">
-                        {/* Tooltip */}
-                        <div className="absolute bottom-full mb-1 bg-slate-900 text-white text-[9px] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
-                          {item.count} reqs
-                        </div>
-                        {/* Bar */}
-                        <div 
-                          className="w-6 sm:w-8 bg-[#2B6CB0] hover:bg-[#3182CE] rounded transition-all duration-300 shadow-inner"
-                          style={{ height: `${barHeight}px` }}
-                        />
-                      </div>
-                      <span className="text-[10px] font-mono text-slate-400 font-bold">{item.day}</span>
-                    </div>
-                  );
-                })}
-              </div>
+            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">Total requests</span>
+              <div className="text-3xl font-bold text-slate-900 mt-3">{userProfile?.totalRequests || 0}</div>
+              <p className="text-xs text-slate-500 mt-3">Recorded assistant requests for this account.</p>
             </div>
           </div>
         )}
@@ -322,7 +231,7 @@ export default function SaaSDashboard({ userProfile, onRefreshProfile, onNavigat
                   className="bg-[#2B6CB0] hover:bg-[#3182CE] text-white font-bold px-4 py-2 rounded text-2xs transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1"
                 >
                   {isLoading && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-                  <span>SAVE CONTACT DATA</span>
+                  <span>Save name</span>
                 </button>
               </form>
             </div>
@@ -362,7 +271,7 @@ export default function SaaSDashboard({ userProfile, onRefreshProfile, onNavigat
                   className="bg-[#2B6CB0] hover:bg-[#3182CE] text-white font-bold px-4 py-2 rounded text-2xs transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1"
                 >
                   {isLoading && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-                  <span>COMMIT PASSWORD UPDATE</span>
+                  <span>Update password</span>
                 </button>
               </form>
             </div>
@@ -399,7 +308,7 @@ export default function SaaSDashboard({ userProfile, onRefreshProfile, onNavigat
 
             {/* Notification Switches */}
             <div className="space-y-4">
-              <label className="text-[10px] font-bold text-slate-500 block uppercase">SaaS System Notifications</label>
+              <label className="text-[10px] font-bold text-slate-500 block uppercase">Notification preferences</label>
               
               <div className="flex items-center justify-between">
                 <div>
@@ -436,7 +345,7 @@ export default function SaaSDashboard({ userProfile, onRefreshProfile, onNavigat
                 className="bg-[#2B6CB0] hover:bg-[#3182CE] text-white font-bold px-4 py-2.5 rounded text-2xs transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1"
               >
                 {isLoading && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-                <span>COMMIT PREFERENCES</span>
+                <span>Save preferences</span>
               </button>
             </div>
           </div>

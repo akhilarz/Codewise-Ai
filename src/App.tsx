@@ -538,17 +538,6 @@ export default function App() {
       image?: { data: string; mimeType: string } 
     }
   ) => {
-    // 10-chat guest limit before forcing login
-    if (!authSession) {
-      const guestChats = parseInt(localStorage.getItem('guest_chat_count') || '0', 10);
-      if (guestChats >= 10) {
-        setAuthPanelInitialMode('signup');
-        setAuthViewMode('auth');
-        return;
-      }
-      localStorage.setItem('guest_chat_count', (guestChats + 1).toString());
-    }
-
     setIsQuerying(true);
 
     const userMsg: ChatMessage = {
@@ -577,7 +566,7 @@ export default function App() {
         enableSearch: options?.enableSearch || false,
         assistantRole: options?.assistantRole || 'auditor',
         image: options?.image || null,
-        uid: userProfile?.uid || null, // SaaS tracking parameter
+        userId: userProfile?.uid || null, // SaaS tracking parameter
         // Send up to last 6 messages of history for contextual conversation
         history: freshHistory.slice(-6).map(m => ({
           role: m.role,
@@ -597,28 +586,7 @@ export default function App() {
         let errDetails = `Server returned error code: ${response.status}`;
         try {
           const errData = await response.json();
-          if (errData && errData.isConfigError) {
-            const configErrorMsg: ChatMessage = {
-              id: `msg-ai-err-${Date.now()}`,
-              role: 'model',
-              text: `⚠️ **Assistant Configuration Required**\n\n${errData.details}\n\n**To configure your key in AI Studio:**\n1. Open the **Settings / Secrets** panel in the AI Studio interface.\n2. Add a new secret with the Key \`GEMINI_API_KEY\` and paste your Gemini API key as the value.\n3. The application will immediately activate and enable the live assistant!\n\n---\n\n**Offline Database Search Lookup:**\n\n${
-                matchedSections.length > 0 
-                  ? matchedSections.map(s => `* **${s.number} (${s.title})**: ${s.content}`).join('\n\n')
-                  : "No close building code records matched your question in our offline database."
-              }`,
-              timestamp: new Date().toISOString(),
-              referencedSections: matchedSections,
-              matchedMemories: matchedMemories
-            };
-            const finalHistory = [...freshHistory, configErrorMsg];
-            setChatHistory(finalHistory);
-            localStorage.setItem('civiccode_chat_history', JSON.stringify(finalHistory));
-            return;
-          } else if (errData && errData.error === 'LimitExceeded') {
-            setActiveTab('billing');
-            alert(errData.message || 'Limit exceeded. Please upgrade to continue.');
-            return;
-          } else if (errData && errData.error) {
+          if (errData?.error) {
             errDetails = errData.error;
           }
         } catch (e) {
@@ -631,7 +599,7 @@ export default function App() {
       
       // Post-Submit: Increment SaaS usage limits
       if (userProfile?.uid) {
-        await incrementUserUsage(userProfile.uid);
+        await incrementUserUsage(userProfile.uid).catch(console.error);
         refreshUserProfile(userProfile.uid);
       }
 
@@ -673,7 +641,7 @@ export default function App() {
       const errorMsg: ChatMessage = {
         id: `msg-ai-err-${Date.now()}`,
         role: 'model',
-        text: `⚠️ **Assistant Error**\n\n${detailedErrorMessage}\n\n**Offline Database Search Lookup:**\n\n` + 
+        text: `**Live assistant unavailable**\n\n${detailedErrorMessage}\n\n**Local library matches**\n\nThese entries may be incomplete or unverified. Check the adopted code before relying on them.\n\n` +
           (matchedSections.length > 0 
             ? matchedSections.map(s => `* **${s.number} (${s.title})**: ${s.content}`).join('\n\n')
             : "No close building code records matched your question in our offline database."),
@@ -740,7 +708,7 @@ export default function App() {
 
   // Logged In workspace layout
   return (
-    <div className="workspace-shell fixed inset-0 flex overflow-hidden font-sans">
+    <div data-theme={theme} className="workspace-shell fixed inset-0 flex overflow-hidden font-sans">
       {/* Mobile Sidebar backdrop */}
       {sidebarOpen && (
         <div 

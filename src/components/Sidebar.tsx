@@ -16,11 +16,11 @@ export default function Sidebar(p: SidebarProps) {
     {id:'browse', label:'Standards library', icon:Library},
     {id:'memories', label:'Custom rules', icon:NotebookPen},
     {id:'dashboard', label:'Dashboard', icon:LayoutDashboard},
-    {id:'billing', label:'Billing', icon:CreditCard},
+    {id:'billing', label:'Usage', icon:CreditCard},
     ...(p.isAdmin ? [{id:'admin',label:'Administration',icon:BookOpen}] : [])
   ] as const;
   return <aside id="app-sidebar" className={`workspace-sidebar ${p.isOpen?'is-open':''}`}>
-    <div className="workspace-brand"><a href="/" className="wordmark"><span className="brand-mark"><Layers3 size={20}/></span>CodeWise <span className="brand-ai">AI</span></a>
+    <div className="workspace-brand"><a href="/" className="atlas-brand workspace-wordmark"><span className="atlas-symbol"><Layers3 size={20}/></span>CodeWise <span className="atlas-ai">AI</span></a>
       <button className="sidebar-close" onClick={p.onClose} aria-label="Close navigation"><X size={18}/></button>
     </div>
     <div className="sidebar-label">WORKSPACE</div>

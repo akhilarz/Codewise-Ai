@@ -1,5 +1,5 @@
-import { chatHandler } from './src/server/chat';
-import { pdfHandler } from './src/server/pdf';
+import { chatHandler } from './src/server/chat.js';
+import { pdfHandler } from './src/server/pdf.js';
 import express from "express";
 import path from "path";
 import { createServer as createViteServer } from "vite";

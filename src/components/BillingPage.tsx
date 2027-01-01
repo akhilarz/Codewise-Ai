@@ -158,9 +158,9 @@ export default function BillingPage({ userProfile, onRefreshProfile }: BillingPa
         <div>
           <h2 className="text-md sm:text-lg font-display font-bold text-slate-900 flex items-center gap-2">
             <CreditCard className="w-5 h-5 text-[#2B6CB0]" />
-            <span>Billing Center & Plan Configurations</span>
+            <span>Billing and plans</span>
           </h2>
-          <p className="text-2xs sm:text-xs text-slate-500">Manage your active SaaS subscriptions, upgrade to premium models, and access secure payment portals.</p>
+          <p className="text-2xs sm:text-xs text-slate-500">Manage your subscription and available plans.</p>
         </div>
       </header>
 

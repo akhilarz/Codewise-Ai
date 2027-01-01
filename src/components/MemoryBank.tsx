@@ -63,9 +63,9 @@ export default function MemoryBank({ memories, onToggleMemory, onDeleteMemory, o
           <div>
             <h2 className="text-lg sm:text-xl font-display font-bold text-slate-900 flex items-center gap-1.5 sm:gap-2 leading-tight">
               <Brain className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-500 hidden xs:block" />
-              <span>Adaptive Overrides Bank</span>
+              <span>Custom rules</span>
             </h2>
-            <p className="text-2xs sm:text-xs text-slate-500">Inspect and manage custom regulatory guidelines applied over baseline standards.</p>
+            <p className="text-2xs sm:text-xs text-slate-500">Manage project-specific instructions and corrections.</p>
           </div>
         </div>
         <button
@@ -304,7 +304,7 @@ export default function MemoryBank({ memories, onToggleMemory, onDeleteMemory, o
               ) : (
                 <div className="bg-white p-12 text-center rounded-xl border border-slate-200 shadow-sm flex flex-col items-center justify-center gap-3">
                   <Brain className="w-10 h-10 text-slate-300" />
-                  <h4 className="font-display font-bold text-slate-800">No Custom Overrides Registered Yet</h4>
+                  <h4 className="font-display font-bold text-slate-800">No custom rules yet</h4>
                   <p className="text-xs text-slate-500 max-w-md">The assistant is running purely on the baseline standards catalog. Ask questions in the Assistant chat and provide corrections or register custom sections to build your custom guidelines.</p>
                 </div>
               )}

@@ -120,9 +120,9 @@ export default function SaaSDashboard({ userProfile, onRefreshProfile, onNavigat
         <div>
           <h2 className="text-md sm:text-lg font-display font-bold text-slate-900 flex items-center gap-2">
             <Settings className="w-5 h-5 text-[#2B6CB0]" />
-            <span>SaaS Dashboard & User Settings</span>
+            <span>Workspace dashboard</span>
           </h2>
-          <p className="text-2xs sm:text-xs text-slate-500">Track your daily API queries, active subscriptions, and profile configurations.</p>
+          <p className="text-2xs sm:text-xs text-slate-500">View your activity, plan and profile settings.</p>
         </div>
       </header>
 

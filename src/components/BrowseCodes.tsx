@@ -239,12 +239,12 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
           )}
           <div>
             <h2 className="text-lg sm:text-xl font-display font-bold text-[#1B365D] leading-tight flex items-center gap-2">
-              ENGINEERING STANDARDS REGISTRY
+              Standards library
               <span className="text-[10px] font-mono bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.2 rounded uppercase font-semibold">
-                DB-SYNCED
+                Reference collection
               </span>
             </h2>
-            <p className="text-[10px] sm:text-xs text-slate-500 font-mono uppercase tracking-wider">Browse, cross-reference, and ingest standard specifications for AI evaluation.</p>
+            <p className="text-[10px] sm:text-xs text-slate-500 font-mono uppercase tracking-wider">Search and filter the available building-code reference entries.</p>
           </div>
         </div>
         <button
@@ -254,7 +254,7 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
           }}
           className="flex items-center gap-1.5 sm:gap-2 bg-[#1B365D] hover:bg-[#2B6CB0] border border-[#1E3A5F] text-white px-3 sm:px-4 py-2 rounded text-xs font-mono font-bold uppercase transition-all shadow-sm cursor-pointer whitespace-nowrap"
         >
-          <span className="hidden xs:inline">{showAddForm ? 'BROWSE SPECIFICATIONS' : 'INGEST CODES (PDF)'}</span>
+          <span className="hidden xs:inline">{showAddForm ? 'Browse library' : 'Add reference'}</span>
           <span className="xs:hidden">{showAddForm ? 'BROWSE' : 'INGEST'}</span>
           {!showAddForm && <Plus className="w-4 h-4 text-[#4299E1]" />}
         </button>
@@ -565,7 +565,7 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
             {/* Total Results Summary */}
             <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-slate-500">
               <span>
-                FILTER RESULTS MATCHED: <strong className="text-slate-800 font-extrabold">{filteredSections.length} CODE CHIPS</strong> IN COMPILATION
+                Results: <strong className="text-slate-800 font-extrabold">{filteredSections.length} entries</strong> 
               </span>
             </div>
 
@@ -611,7 +611,7 @@ export default function BrowseCodes({ standards, addCustomSection, onAddMemory, 
 
                       {/* Keywords footer */}
                       <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap gap-1.5 items-center font-mono">
-                        <span className="text-[9px] uppercase text-slate-400 font-bold mr-1">CROSS-REFERENCE TOKENS:</span>
+                        <span className="text-[9px] uppercase text-slate-400 font-bold mr-1">Keywords:</span>
                         {sec.keywords.map((kw, idx) => (
                           <span
                             key={idx}

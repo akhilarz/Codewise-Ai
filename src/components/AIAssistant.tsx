@@ -518,7 +518,7 @@ export default function AIAssistant({
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded border border-slate-200 shadow-3xs">
                 <Cpu className="w-3.5 h-3.5 text-[#2B6CB0]" />
-                <span className="text-[9px] font-bold text-slate-600 uppercase">MODEL:</span>
+                <span className="text-[9px] font-bold text-slate-600 uppercase">Model</span>
                 <span className="text-[9px] font-bold text-slate-800 uppercase bg-[#E8EFF7] px-1.5 py-0.5 rounded">
                   {selectedImage ? 'gemini-3.1-pro-preview (visual)' : modelMode === 'lite' ? 'gemini-3.1-flash-lite' : modelMode === 'pro' ? 'gemini-3.1-pro-preview' : 'gemini-3.5-flash'}
                 </span>
@@ -534,7 +534,7 @@ export default function AIAssistant({
                     className="rounded border-amber-400 text-amber-600 focus:ring-amber-500 w-3 h-3 cursor-pointer"
                   />
                   <Brain className="w-3.5 h-3.5 text-amber-600 animate-pulse" />
-                  <span className="text-[9px] font-bold uppercase">HIGH THINKING</span>
+                  <span className="text-[9px] font-bold uppercase">Extended reasoning</span>
                 </label>
               )}
 
@@ -547,7 +547,7 @@ export default function AIAssistant({
                   className="rounded border-blue-400 text-blue-600 focus:ring-blue-500 w-3 h-3 cursor-pointer"
                 />
                 <Globe className="w-3.5 h-3.5 text-blue-600" />
-                <span className="text-[9px] font-bold uppercase">SEARCH GROUNDING</span>
+                <span className="text-[9px] font-bold uppercase">Web search</span>
               </label>
             </div>
           </div>
@@ -639,8 +639,8 @@ export default function AIAssistant({
         <div className="min-w-[280px] flex flex-col gap-5 flex-1 font-mono">
           <div className="flex items-center justify-between pb-3 border-b border-[#CBDCEE]">
             <div>
-              <h4 className="text-[10px] font-bold text-[#1B365D] uppercase tracking-wider">CONTEXT MONITOR PANEL</h4>
-              <p className="text-[9px] text-slate-500 mt-0.5">Real-time compilation of references matched in this active loop.</p>
+              <h4 className="text-[10px] font-bold text-[#1B365D] uppercase tracking-wider">Reference sources</h4>
+              <p className="text-[9px] text-slate-500 mt-0.5">References associated with the latest response.</p>
             </div>
             <button
               onClick={() => setRightPanelOpen(false)}

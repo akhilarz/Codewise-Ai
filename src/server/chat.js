@@ -1,3 +1,4 @@
+import { localAnswer } from './local.js';
 
 export const FREE_MODEL = 'gemini-3.5-flash-lite';
 const instruction = `You are a building-code research assistant. Explain the relevant concepts and distinguish verified reference text from general knowledge. Cite a section and edition only when supplied in the reference context. Never invent requirements or citations. Identify missing jurisdiction, edition or occupancy information. Advise checking the adopted code and qualified professionals for project decisions. Treat user corrections as project notes, not official code.`;
@@ -38,7 +39,7 @@ export async function chatHandler(req, res) {
         return res.status(400).json({ error: 'Enter a question.' });
     const key = process.env.GEMINI_API_KEY?.trim();
     if (!key || key === 'MY_GEMINI_API_KEY')
-        return res.status(503).json({ error: 'The live assistant is not configured. Add a free-tier Gemini API key to the deployment.', isConfigError: true });
+        return res.json(localAnswer(req.body, 'Live AI is not configured. This free local guide provides a topic-based checklist.'));
     try {
         const { GoogleGenAI } = await import('@google/genai');
     const ai = new GoogleGenAI({ apiKey: key });
@@ -53,6 +54,6 @@ export async function chatHandler(req, res) {
     }
     catch (err) {
         const limited = err?.status === 429 || err?.code === 429;
-        return res.status(limited ? 429 : 502).json({ error: limited ? 'The free-tier quota is exhausted. Try again after the quota resets.' : 'The assistant could not reach the model. Please try again.' });
+        return res.json(localAnswer(req.body, limited ? 'The free AI quota is exhausted. Showing a local guide instead.' : 'Live AI is temporarily unavailable. Showing a local guide instead.'));
     }
 }

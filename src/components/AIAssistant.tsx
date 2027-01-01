@@ -386,9 +386,9 @@ export default function AIAssistant({
                       {!isUser && (
                         <div className="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-slate-700 mt-3 text-[11px] text-slate-500">
                           <div className="flex items-center gap-2">
-                            <span>Gemini 3.5 Flash</span>
+                            <span>{msg.modelUsed === "Local research guide" ? "Local research guide" : msg.modelUsed ? "Gemini Flash-Lite" : "Saved response"}</span>
                             <span>•</span>
-                            <span>Sources Available</span>
+                            <span>{msg.referencedSections?.length ? "Library matches" : "Research support"}</span>
                           </div>
                           
                           <div className="flex items-center gap-2">
@@ -496,7 +496,7 @@ export default function AIAssistant({
                 {mode.charAt(0).toUpperCase()+mode.slice(1)}
               </button>)}
           </div>
-          <small>Flash-Lite · free-tier quota</small>
+          <small>Local guide · optional AI</small>
         </div>
 
         {/* Input Prompt bar */}

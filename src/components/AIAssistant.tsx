@@ -199,7 +199,7 @@ export default function AIAssistant({
   const matchedMemories = lastAiMessage?.matchedMemories || [];
 
   return (
-    <div className="flex-1 min-h-0 flex overflow-hidden bg-[#F4F7FA] relative bg-tech-grid">
+    <div className="assistant-layout flex-1 min-h-0 flex overflow-hidden relative">
       {/* LEFT PANEL: CHAT INTERFACE */}
       <div className="flex-1 min-w-0 flex flex-col overflow-hidden border-r border-[#D0D9E5]">
         {/* Chat Header */}
@@ -219,10 +219,10 @@ export default function AIAssistant({
             </div>
             <div>
               <h3 className="text-lg font-semibold text-slate-900 leading-tight">
-                CodeWise AI
+                Research assistant
               </h3>
               <p className="text-sm text-slate-500 font-normal mt-0.5">
-                AI Building Codes Assistant
+                Building code workspace
               </p>
             </div>
           </div>
@@ -238,7 +238,7 @@ export default function AIAssistant({
             title={rightPanelOpen ? "Hide Reference Panel" : "Show Reference Panel"}
           >
             <BookOpen className="w-4 h-4" />
-            <span className="hidden md:inline">{rightPanelOpen ? "HIDE SOURCES" : "SHOW SOURCES"}</span>
+            <span className="hidden md:inline">{rightPanelOpen ? "Hide sources" : "Show sources"}</span>
             {(matchedCodes.length > 0 || matchedMemories.length > 0) && (
               <span className="px-1.5 py-0.5 rounded-sm bg-[#2B6CB0] text-white text-[9px] font-bold leading-none font-mono">
                 {matchedCodes.length + matchedMemories.length}
@@ -250,74 +250,14 @@ export default function AIAssistant({
         {/* Chat History Container */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
           {chatHistory.length === 0 ? (
-            /* Blank state: guide + template suggestions */
-            <div className="max-w-2xl mx-auto py-4 space-y-6">
-              {/* Getting Started Guide */}
-              <div className="bg-[#0B1E36] text-slate-100 rounded border border-[#1E3A5F] p-6 shadow-md relative overflow-hidden bg-tech-grid-dark">
-                <div className="absolute right-0 bottom-0 opacity-[0.03] transform translate-x-1/4 translate-y-1/4 pointer-events-none">
-                  <BookOpen className="w-80 h-80 text-white" />
-                </div>
-                
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="p-2 bg-[#2B6CB0] border border-[#4299E1]/30 rounded text-white">
-                    <BookOpen className="w-5 h-5" />
-                  </div>
-                  <h4 className="font-display font-bold text-sm text-white tracking-wide uppercase">TECHNICAL INGESTION PROTOCOL</h4>
-                </div>
-
-                <p className="text-xs text-slate-300 leading-relaxed mb-4">
-                  This assistant cross-references IBC, SBC, NFPA standards and evaluates live, active expert corrections dynamically. To expand and ingest custom regulations:
-                </p>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono">
-                  <div className="p-3 bg-[#08162B]/80 border border-[#1E3A5F] rounded space-y-1">
-                    <div className="text-[10px] text-[#4299E1] font-bold">[STEP 01]</div>
-                    <div className="font-bold text-white uppercase text-[11px]">LOAD REGISTRY</div>
-                    <p className="text-slate-400 text-[10px] leading-relaxed">
-                      Navigate to the <strong className="text-slate-200">Standards Database</strong> module in the sidebar.
-                    </p>
-                  </div>
-                  <div className="p-3 bg-[#08162B]/80 border border-[#1E3A5F] rounded space-y-1">
-                    <div className="text-[10px] text-[#4299E1] font-bold">[STEP 02]</div>
-                    <div className="font-bold text-white uppercase text-[11px]">UPLOAD CODE / DOC</div>
-                    <p className="text-slate-400 text-[10px] leading-relaxed">
-                      Ingest standard PDF amendments. The AI parses, indexes, and extracts override conditions.
-                    </p>
-                  </div>
-                  <div className="p-3 bg-[#08162B]/80 border border-[#1E3A5F] rounded space-y-1">
-                    <div className="text-[10px] text-[#4299E1] font-bold">[STEP 03]</div>
-                    <div className="font-bold text-white uppercase text-[11px]">RUN AUTO-AUDIT</div>
-                    <p className="text-slate-400 text-[10px] leading-relaxed">
-                      Submit MEP inquiries. The engine automatically matches specifications and references source material.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="text-center space-y-1.5 pt-2">
-                <h4 className="font-display font-bold text-xs text-[#1B365D] uppercase tracking-wider">SELECT BENCHMARK VERIFICATION SCENARIO</h4>
-                <p className="text-[10px] text-slate-500 max-w-md mx-auto font-mono">RUN PILOT INQUIRIES AGAINST REGISTERED SPECS:</p>
-              </div>
-
-              {/* Suggestions Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {suggestions.map((s, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => handleSuggestionClick(s.query)}
-                    className="p-4 text-left bg-white hover:bg-[#E8EFF7] border border-[#D0D9E5] hover:border-[#3182CE]/50 rounded transition-all shadow-3xs flex flex-col justify-between h-28 cursor-pointer group"
-                  >
-                    <div className="flex justify-between items-center w-full">
-                      <span className="text-[9px] font-mono font-bold bg-[#E8EFF7] text-[#1B365D] border border-[#CBDCEE] px-2 py-0.5 rounded uppercase">
-                        {s.badge}
-                      </span>
-                      <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#1B365D] transition-all" />
-                    </div>
-                    <p className="text-xs font-semibold text-slate-700 line-clamp-2 mt-2">
-                      {s.query}
-                    </p>
-                  </button>
-                ))}
+            <div className="assistant-welcome">
+              <div className="welcome-kicker"><BookOpen size={17}/> RESEARCH ASSISTANT</div>
+              <h2>What are you researching?</h2>
+              <p>Ask about a building standard, include the edition and project context, and verify the answer against the adopted code.</p>
+              <div className="suggestion-grid">
+                {suggestions.map((s,idx)=><button key={idx} onClick={()=>handleSuggestionClick(s.query)}>
+                  <span>{s.badge}</span><strong>{s.title}</strong><ArrowRight size={16}/>
+                </button>)}
               </div>
             </div>
           ) : (
@@ -660,7 +600,7 @@ export default function AIAssistant({
               id="prompt-input"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              placeholder="Query building code specifications, egress limitations, plumbing loads..."
+              placeholder="Ask a building-code question…"
               className="flex-1 border border-slate-300 bg-slate-50 focus:bg-white rounded px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#2B6CB0] focus:border-[#2B6CB0] transition-all font-sans font-medium"
             />
             <button
@@ -673,7 +613,7 @@ export default function AIAssistant({
                   : 'bg-slate-300 cursor-not-allowed text-slate-500'
               }`}
             >
-              <span className="hidden sm:inline">SEND INQUIRY</span>
+              <span className="hidden sm:inline">Send</span>
               <Send className="w-3.5 h-3.5" />
             </button>
           </form>

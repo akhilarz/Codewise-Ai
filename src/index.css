@@ -74,3 +74,44 @@ body {
   margin-bottom: 1rem;
   font-style: italic;
 }
+/* Workspace navigation and reading surfaces */
+.workspace-shell{background:#f4f6f4;color:#20343d}
+.workspace-sidebar{position:relative;display:flex;flex-direction:column;flex:0 0 248px;background:#fcfbf7;border-right:1px solid #d5ded8;padding:20px 14px;gap:6px;color:#304751;z-index:50;overflow-y:auto}
+.workspace-brand{padding:2px 5px 24px;display:flex;align-items:center;justify-content:space-between}
+.workspace-sidebar .wordmark{font-size:21px;text-decoration:none}
+.workspace-sidebar .brand-mark{width:32px;height:32px}
+.sidebar-label{font-size:10px;letter-spacing:.14em;font-weight:700;color:#667c7c;padding:12px 10px 5px}
+.workspace-nav{display:flex;flex-direction:column;gap:3px}
+.workspace-nav button,.workspace-nav a,.sidebar-bottom button{display:flex;align-items:center;gap:11px;border:0;background:transparent;color:#455d64;padding:10px 11px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:550;text-align:left;cursor:pointer}
+.workspace-nav button:hover,.workspace-nav a:hover,.sidebar-bottom button:hover{background:#eaf0eb}
+.workspace-nav button[aria-current=page]{background:#dce9e2;color:#214b50;font-weight:700}
+.resource-arrow{margin-left:auto}
+.sidebar-divider{height:1px;background:#d8dfd9;margin:14px 8px 0}
+.sidebar-bottom{margin-top:auto;border-top:1px solid #d5ded8;padding:12px 0 0;display:flex;flex-direction:column;gap:3px}
+.account-block{display:flex;align-items:center;gap:10px;padding:12px 8px}
+.account-avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#dce9e2;color:#244d57;font-weight:700;flex-shrink:0}
+.account-info{display:flex;flex-direction:column;min-width:0;font-size:12px;color:#526970}
+.account-info strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#243b44}
+.sidebar-bottom .account-action{background:#244d57;color:white;justify-content:center}
+.sidebar-close{display:none;border:0;background:transparent;color:#36535b;cursor:pointer}
+.assistant-layout{background:#f5f6f2}
+.assistant-welcome{max-width:760px;margin:clamp(14px,5vh,58px) auto;padding:12px 4px;color:#20343d}
+.welcome-kicker{display:flex;align-items:center;gap:9px;color:#456b70;font-size:11px;font-weight:700;letter-spacing:.13em}
+.assistant-welcome h2{font:500 clamp(34px,4.4vw,58px)/1.1 Georgia,serif;letter-spacing:-.05em;margin:16px 0}
+.assistant-welcome>p{color:#50666d;max-width:560px;font-size:16px;line-height:1.65}
+.suggestion-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:26px}
+.suggestion-grid button{background:#fffdf8;border:1px solid #cedbd3;border-radius:12px;padding:17px;text-align:left;display:grid;grid-template-columns:1fr auto;gap:8px;color:#28434b;cursor:pointer}
+.suggestion-grid button:hover{border-color:#688d82;background:#edf4ed}
+.suggestion-grid button span{font-size:11px;color:#526d71;grid-column:1/-1}
+.suggestion-grid button strong{font-size:15px;font-weight:650}
+.assistant-layout header{box-shadow:none}
+.assistant-layout header h3{font-size:19px}
+.assistant-layout input#prompt-input{min-width:0;border-radius:9px}
+.dark .workspace-shell{background:#17282e;color:#e4ece8}
+.dark .workspace-sidebar{background:#20333a;color:#d4e2dc;border-color:#395159}
+.dark .workspace-sidebar .wordmark,.dark .account-info strong{color:#e1ebe5}
+.dark .workspace-nav button,.dark .workspace-nav a,.dark .sidebar-bottom button,.dark .sidebar-label{color:#c0d0c9}
+.dark .workspace-nav button[aria-current=page],.dark .workspace-nav button:hover,.dark .workspace-nav a:hover,.dark .sidebar-bottom button:hover{background:#304c50;color:#eff7ef}
+.dark .assistant-welcome,.dark .assistant-welcome>p{color:#d4e2dc}
+@media(max-width:1023px){.workspace-sidebar{position:fixed;inset:0 auto 0 0;width:260px;transform:translateX(-100%);transition:transform .2s ease}.workspace-sidebar.is-open{transform:translateX(0)}.sidebar-close{display:block}}
+@media(max-width:600px){.suggestion-grid{grid-template-columns:1fr}.assistant-welcome{margin:8px auto}.assistant-layout form{gap:5px}}

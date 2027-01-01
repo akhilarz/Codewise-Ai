@@ -58,10 +58,16 @@ export default function App() {
   const [authSession, setAuthSession] = useState<any>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
-  const [isGuest, setIsGuest] = useState(!!localStorage.getItem('is_guest'));
-  const [authViewMode, setAuthViewMode] = useState<'landing' | 'auth' | 'app'>('app');
+  const [isGuest, setIsGuest] = useState(!!localStorage.getItem('is_guest') || window.location.pathname === '/workspace');
+  const [authViewMode, setAuthViewMode] = useState<'landing' | 'auth' | 'app'>(window.location.pathname === '/workspace' ? 'app' : 'landing');
   const [authPanelInitialMode, setAuthPanelInitialMode] = useState<'login' | 'signup'>('login');
-  const [theme, setTheme] = useState<'light' | 'dark'>((localStorage.getItem('theme') as 'light' | 'dark') || 'dark');
+  const [theme, setTheme] = useState<'light' | 'dark'>((localStorage.getItem('theme') as 'light' | 'dark') || 'light');
+
+  useEffect(() => {
+    const handleBack = () => setAuthViewMode(window.location.pathname === '/workspace' ? 'app' : 'landing');
+    window.addEventListener('popstate', handleBack);
+    return () => window.removeEventListener('popstate', handleBack);
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
@@ -690,7 +696,7 @@ export default function App() {
   // --- SaaS Render Routing Layers ---
 
   // Loader state
-  if (isAuthLoading) {
+  if (isAuthLoading && authViewMode !== 'landing') {
     return (
       <div id="saas-preloader" className="min-h-screen bg-[#071324] text-slate-100 flex flex-col justify-center items-center font-mono">
         <RefreshCw className="w-8 h-8 text-[#3182CE] animate-spin mb-4" />
@@ -700,7 +706,7 @@ export default function App() {
   }
 
   // Not Logged In states
-  if (!authSession && !isGuest) {
+  if (authViewMode === 'landing' || authViewMode === 'auth' || (!authSession && !isGuest)) {
     if (authViewMode === 'landing') {
       return (
         <LandingPage 
@@ -710,6 +716,8 @@ export default function App() {
           }} 
           onContinueAsGuest={() => {
             setIsGuest(true);
+            setAuthViewMode('app');
+            window.history.pushState({}, '', '/workspace');
             localStorage.setItem('is_guest', 'true');
           }}
         />
@@ -723,6 +731,7 @@ export default function App() {
           onAuthSuccess={() => {
             // Handled dynamically by onAuthStateChanged, but clean local router views
             setAuthViewMode('app');
+            window.history.pushState({}, '', '/workspace');
           }} 
         />
       );
@@ -731,7 +740,7 @@ export default function App() {
 
   // Logged In workspace layout
   return (
-    <div className="fixed inset-0 flex overflow-hidden font-sans bg-[#0A0A0A] text-[#E2E8F0]">
+    <div className="workspace-shell fixed inset-0 flex overflow-hidden font-sans">
       {/* Mobile Sidebar backdrop */}
       {sidebarOpen && (
         <div 
